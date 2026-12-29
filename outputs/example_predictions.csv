@@ -1,0 +1,3 @@
+district,rain_h6_mm,rain_h5_mm,rain_h4_mm,rain_h3_mm,rain_h2_mm,rain_h1_mm,past_1h_mm,past_3h_mm,past_6h_mm,score,alert_cutoff,alert,district_extreme_threshold_mm
+Baksa,1.4,5.6,12.0,17.3,19.4,23.9,23.9,60.599999999999994,79.6,5.756190805977568,5.673425746380561,true,30.0
+Baksa,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2.90794994265508,5.673425746380561,false,30.0

@@ -1,0 +1,173 @@
+{
+  "budget_validation_false_positives": 2,
+  "false_positive_definition": "Any alert outside an episode's first hour.",
+  "splits": {
+    "train": "2018\u20132022",
+    "validation": "2023",
+    "test": "2024\u20132025 (reused historical years)"
+  },
+  "validation_trials": [
+    {
+      "features": "rainfall_windows",
+      "cutoff": 3.676805824023406,
+      "metrics": {
+        "rows": 154350,
+        "eligible_hours": 154285,
+        "episode_starts": 57,
+        "first_hours_caught": 1,
+        "false_positives": 0,
+        "missed": 56,
+        "precision": 1.0,
+        "recall": 0.017543859649122806,
+        "eligible_average_precision": 0.03692445342714069
+      }
+    },
+    {
+      "features": "rainfall_and_district_proximity",
+      "cutoff": null,
+      "metrics": {
+        "rows": 154350,
+        "eligible_hours": 154285,
+        "episode_starts": 57,
+        "first_hours_caught": 0,
+        "false_positives": 0,
+        "missed": 57,
+        "precision": null,
+        "recall": 0.0,
+        "eligible_average_precision": 0.028026594474582334
+      }
+    }
+  ],
+  "model": {
+    "features": "rainfall_windows",
+    "cutoff": 3.676805824023406,
+    "validation": {
+      "rows": 154350,
+      "eligible_hours": 154285,
+      "episode_starts": 57,
+      "first_hours_caught": 1,
+      "false_positives": 0,
+      "missed": 56,
+      "precision": 1.0,
+      "recall": 0.017543859649122806,
+      "eligible_average_precision": 0.03692445342714069
+    },
+    "test": {
+      "rows": 308700,
+      "eligible_hours": 308598,
+      "episode_starts": 80,
+      "first_hours_caught": 0,
+      "false_positives": 0,
+      "missed": 80,
+      "precision": null,
+      "recall": 0.0,
+      "eligible_average_precision": 0.027192511525523294
+    }
+  },
+  "budget_diagnostic": [
+    {
+      "validation_budget": 5,
+      "cutoff": 3.2067179186148476,
+      "validation": {
+        "rows": 154350,
+        "eligible_hours": 154285,
+        "episode_starts": 57,
+        "first_hours_caught": 2,
+        "false_positives": 4,
+        "missed": 55,
+        "precision": 0.3333333333333333,
+        "recall": 0.03508771929824561,
+        "eligible_average_precision": 0.03692445342714069
+      },
+      "test": {
+        "rows": 308700,
+        "eligible_hours": 308598,
+        "episode_starts": 80,
+        "first_hours_caught": 2,
+        "false_positives": 7,
+        "missed": 78,
+        "precision": 0.2222222222222222,
+        "recall": 0.025,
+        "eligible_average_precision": 0.027192511525523294
+      }
+    },
+    {
+      "validation_budget": 10,
+      "cutoff": 3.2067179186148476,
+      "validation": {
+        "rows": 154350,
+        "eligible_hours": 154285,
+        "episode_starts": 57,
+        "first_hours_caught": 2,
+        "false_positives": 4,
+        "missed": 55,
+        "precision": 0.3333333333333333,
+        "recall": 0.03508771929824561,
+        "eligible_average_precision": 0.03692445342714069
+      },
+      "test": {
+        "rows": 308700,
+        "eligible_hours": 308598,
+        "episode_starts": 80,
+        "first_hours_caught": 2,
+        "false_positives": 7,
+        "missed": 78,
+        "precision": 0.2222222222222222,
+        "recall": 0.025,
+        "eligible_average_precision": 0.027192511525523294
+      }
+    },
+    {
+      "validation_budget": 25,
+      "cutoff": 2.5497487728330555,
+      "validation": {
+        "rows": 154350,
+        "eligible_hours": 154285,
+        "episode_starts": 57,
+        "first_hours_caught": 4,
+        "false_positives": 23,
+        "missed": 53,
+        "precision": 0.14814814814814814,
+        "recall": 0.07017543859649122,
+        "eligible_average_precision": 0.03692445342714069
+      },
+      "test": {
+        "rows": 308700,
+        "eligible_hours": 308598,
+        "episode_starts": 80,
+        "first_hours_caught": 4,
+        "false_positives": 33,
+        "missed": 76,
+        "precision": 0.10810810810810811,
+        "recall": 0.05,
+        "eligible_average_precision": 0.027192511525523294
+      }
+    }
+  ],
+  "same_budget_rule": {
+    "score": "Previous hourly rainfall divided by district threshold",
+    "cutoff": null,
+    "validation": {
+      "rows": 154350,
+      "eligible_hours": 154285,
+      "episode_starts": 57,
+      "first_hours_caught": 0,
+      "false_positives": 0,
+      "missed": 57,
+      "precision": null,
+      "recall": 0.0,
+      "eligible_average_precision": 0.017140277877840226
+    },
+    "test": {
+      "rows": 308700,
+      "eligible_hours": 308598,
+      "episode_starts": 80,
+      "first_hours_caught": 0,
+      "false_positives": 0,
+      "missed": 80,
+      "precision": null,
+      "recall": 0.0,
+      "eligible_average_precision": 0.03935919644556771
+    }
+  }
+}

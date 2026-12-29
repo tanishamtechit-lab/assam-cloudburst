@@ -3,338 +3,537 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Replay Assam rainfall or enter six custom readings to see how a one-hour alert is scored.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<title>Assam Rainfall Lab</title>
+<meta name="description" content="A simple offline simulator for the Assam one-hour rainfall baseline.">
+<title>Assam Rainfall Baseline</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1517;--panel:#111e20;--line:#2b3f40;--text:#f1f5f1;--muted:#a9bbb8;--mint:#94e4be;--amber:#ffc382;--sans:system-ui,-apple-system,sans-serif;--mono:ui-monospace,"SF Mono",monospace}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5}
-a{color:var(--mint);text-underline-offset:4px}.wrap{width:min(1240px,calc(100% - 64px));margin-inline:auto}.skip{position:absolute;top:8px;left:8px;z-index:5;padding:10px;background:var(--bg);transform:translateY(-180%)}.skip:focus{transform:none}
-header{border-bottom:1px solid var(--line)}.mast{height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:690;letter-spacing:-.025em}.mark{display:inline-flex;align-items:flex-end;gap:3px;padding:8px;border:1px solid #405651;border-radius:8px;height:32px}.mark i{display:block;background:var(--mint);width:3px}.mark i:nth-child(1){height:5px}.mark i:nth-child(2){height:9px}.mark i:nth-child(3){height:14px}.mast a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-size:.88rem}
-.intro{padding:48px 0 25px}.eyebrow,.kicker,.units{font:650 .73rem/1.4 var(--mono);letter-spacing:.10em;text-transform:uppercase;color:var(--muted)}.eyebrow{color:var(--mint);margin:0 0 10px}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(2.4rem,5.3vw,4.9rem);font-weight:720;line-height:1.02;letter-spacing:-.075em}.intro p:last-child{color:var(--muted);margin-top:12px;font-size:1.04rem;max-width:62ch}
-[data-enter]{animation:enter .42s ease-out both}@keyframes enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.deck{display:grid;grid-template-columns:minmax(0,1fr) 305px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.mainpane,.side{min-width:0;padding:22px}.side{border-left:1px solid var(--line);background:#0e1a1b;display:flex;flex-direction:column;gap:16px}
-.toolbar{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-bottom:18px}.field{display:flex;flex-direction:column;gap:6px;font-weight:630;font-size:.78rem;color:var(--muted)}
-select,button{font:inherit;min-height:44px;border-radius:7px;border:1px solid #47615e;color:var(--text);background:#142728;max-width:100%;padding:8px 12px;transition:background-color .14s,transform .14s}select{width:100%;font-size:.91rem}button{cursor:pointer;font-weight:660}button:hover:not(:disabled){background:#29433e;transform:translateY(-1px)}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.43;cursor:default}.accent{background:var(--mint);color:#11221b;border-color:transparent}.accent:hover:not(:disabled){background:#b9f3d5}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
-.chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px}.chart-head h2,.side h2{font-size:1.08rem;letter-spacing:-.022em}.chart-head .units{padding-top:4px;text-align:right}.chart{display:block;width:100%;height:220px}
-.legend{display:flex;flex-wrap:wrap;gap:10px 18px;color:var(--muted);font-size:.76rem;margin:4px 0 7px}.legend span{display:inline-flex;align-items:center;gap:6px}.dot{display:inline-block;width:8px;height:8px;border-radius:2px;background:#67b6a0}.dot.dim{background:#879c9b}.dash{display:inline-block;width:14px;border-top:2px dashed var(--amber)}
-.timeline{margin:12px 0 10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;color:var(--muted);font-size:.76rem}input[type=range]{margin:0;width:100%;accent-color:var(--mint);height:32px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .accent{min-width:150px}
-.inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px}.inputs dd,.inputs dt{margin:0}.inputs dd{font-size:1.12rem;font-weight:680;font-variant-numeric:tabular-nums}.inputs dt{color:var(--muted);font-size:.7rem}.side hr{width:100%;border:0;border-top:1px solid var(--line);margin:0}.reading{min-height:84px}.status{font-size:1.58rem;font-weight:700;letter-spacing:-.045em;margin:2px 0 1px}.status.good{color:var(--mint)}.status.warn{color:var(--amber)}.micro{font-size:.84rem;color:var(--muted);line-height:1.45}.time-row{font:500 .77rem/1.5 var(--mono);color:var(--mint);margin-top:5px}
-.results{padding:52px 0 12px}.results h2{font-size:clamp(1.65rem,3vw,2.45rem);letter-spacing:-.045em;margin-bottom:6px}.result-scroll{overflow-x:auto;margin-top:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-size:.78rem;color:var(--muted);font-weight:600}td{font-size:.91rem}.fine{font-size:.82rem;color:var(--muted);margin:16px 0 42px;max-width:83ch}
-[hidden]{display:none!important}.mode-switch{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.mode-switch button{font-size:.86rem}.mode-switch [aria-pressed=true]{background:#26463b;border-color:var(--mint);color:var(--mint)}
-.custom-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}.custom-fields input{width:100%;min-width:0;min-height:44px;border-radius:7px;border:1px solid #47615e;background:#142728;color:var(--text);font:inherit;padding:7px 10px}.custom-fields input::placeholder{color:#a9bbb8}.field-title{font-size:1.08rem;margin-bottom:3px}.field-error{color:var(--amber);font-size:.86rem;margin:8px 0}.reasoning{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}.reasoning h3{font-size:1rem}.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:8px 0}.terms div{display:flex;justify-content:space-between;gap:5px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.82rem}.terms dt,.terms dd{margin:0}.terms dd{font-family:var(--mono);font-variant-numeric:tabular-nums}.terms .plus{color:var(--mint)}.terms .minus{color:var(--amber)}
-@media(max-width:915px){.wrap{width:calc(100% - 40px)}.deck{grid-template-columns:minmax(0,1fr) 237px}.mainpane,.side{padding:16px}.chart{height:208px}}
-@media(max-width:680px){.wrap{width:calc(100% - 28px)}.mast{height:56px}.mast a{font-size:.76rem}.brand{font-size:.88rem}.intro{padding:32px 0 18px}.intro p:last-child{font-size:.93rem}.deck{display:flex;flex-direction:column}.mainpane,.side{padding:12px}.toolbar{gap:8px;grid-template-columns:1fr;margin-bottom:12px}.chart{height:202px}.side{border-left:0;border-top:1px solid var(--line);gap:12px}.reading{min-height:0}.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.actions .accent{min-width:0}.actions button{font-size:.83rem}.results{padding-top:32px}th,td{padding-inline:4px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:root{color-scheme:light;--paper:#f4f8fa;--white:#fff;--ink:#173242;--muted:#496473;--line:#d5e2e9;--blue:#146b92;--blue-dark:#0f5778;--past:#438fb0;--target:#9a5414;--threshold:#a96222;--quiet:#e5f1f7;--alert:#fff1db;font-family:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.5}h1,h2,h3,p{margin:0}a{color:var(--blue-dark);text-underline-offset:3px}button,select,input{font:inherit}button,select,input[type=number]{min-height:44px;border:1px solid #b8cdd8;border-radius:7px;padding:8px 12px;background:var(--white);color:var(--ink);max-width:100%}button{cursor:pointer;font-weight:650;transition:background-color .15s,transform .15s}button:hover:not(:disabled){background:#e5f1f7;transform:translateY(-1px)}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.56;cursor:default}button.primary{background:var(--blue);border-color:var(--blue);color:white}button.primary:hover:not(:disabled){background:var(--blue-dark)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}[hidden]{display:none!important}
+.wrap{width:min(1060px,calc(100% - 52px));margin-inline:auto}.skip{position:absolute;top:8px;left:8px;background:white;padding:10px;z-index:3;transform:translateY(-150%)}.skip:focus{transform:none}header{background:var(--white);border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:10px}.brand{font-weight:730;letter-spacing:-.025em}.header-link{display:inline-flex;align-items:center;min-height:44px;font-size:.88rem}
+.intro{padding:40px 0 20px}.kicker{font:700 .72rem/1.4 ui-monospace,monospace;letter-spacing:.115em;text-transform:uppercase;color:var(--blue-dark);margin-bottom:8px}h1{font-size:clamp(2.2rem,5.4vw,4rem);line-height:1.02;letter-spacing:-.06em}h2{font-size:1.18rem;letter-spacing:-.025em}h3{font-size:.99rem}.intro p:last-of-type{color:var(--muted);margin-top:10px;max-width:70ch}
+[data-enter]{animation:enter .32s ease-out both}@keyframes enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.mode{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.mode [aria-pressed=true]{background:var(--quiet);border-color:var(--blue);color:var(--blue-dark)}
+.deck{background:var(--white);border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,31%);overflow:hidden}.chart-pane,.status-pane{padding:20px;min-width:0}.status-pane{border-left:1px solid var(--line);background:#f9fbfc}
+.field{display:flex;flex-direction:column;gap:5px;font-size:.82rem;font-weight:620;color:var(--muted);min-width:0}.field select,.field input{width:100%;min-width:0;font-weight:500}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.scene-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:20px 0 8px}.scene-head .small{text-align:right}.landscape{position:relative;border:1px solid #b7cfdb;border-radius:10px;overflow:hidden;background:#dae9ef}.landscape canvas{width:100%;height:auto;display:block}.scene-readout{position:absolute;top:9px;left:9px;background:#fff;color:var(--ink);border:1px solid #d5e2e9;border-radius:6px;padding:4px 8px;font-weight:650;font-size:.78rem;font-variant-numeric:tabular-nums}.scene-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:11px}.scene-controls input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--blue)}.scene-controls output{font-weight:750;color:var(--ink)}.scenario-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.scenario-fact{border:1px solid var(--line);border-radius:8px;padding:9px;background:#f5fafc;min-width:0}.scenario-fact strong{display:block;font-size:1.1rem;letter-spacing:-.025em}.scenario-fact label{display:block}.scenario-fact select{width:100%;margin:4px 0}.scene-explain{margin:8px 0}.scene-limit{border-top:1px solid var(--line);padding-top:9px}
+@media(max-width:420px){.scenario-facts{grid-template-columns:1fr}.scene-head{display:block}.scene-head .small{text-align:left}.scene-readout{font-size:.69rem}}
+.status{display:inline-block;padding:4px 10px;border-radius:5px;margin:6px 0;color:var(--blue-dark);background:var(--quiet);font-weight:700}.status.alert{background:var(--alert);color:#773b08}.small{font-size:.83rem;color:var(--muted)}.details{font-variant-numeric:tabular-nums;margin:10px 0}.details div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}.details dd,.details dt{margin:0}.details dd{font-weight:650}.aside-section{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}.chart-alt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.error{color:#773b08;margin-top:8px;font-size:.86rem}
+.results{margin-block:32px 48px}.results h2{font-size:1.35rem;margin-bottom:5px}.results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.fact{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:12px 15px}.fact strong{font-size:1.55rem;display:block}.results .small:last-child{margin-top:10px}.terms summary{cursor:pointer;color:var(--blue-dark);font-size:.84rem;min-height:44px;display:list-item;padding:11px 0}
+@media(max-width:700px){.wrap{width:calc(100% - 28px)}.intro{padding-top:29px}.deck{grid-template-columns:1fr}.status-pane{border-left:0;border-top:1px solid var(--line)}.chart-pane,.status-pane{padding:14px}.header-link{font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.readings{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rain-control{border:1px solid var(--line);border-radius:8px;background:#f8fbfd;padding:8px 10px}.rain-row{display:flex;justify-content:space-between;align-items:center;gap:8px}.rain-value{display:flex;align-items:center;gap:4px}.rain-value input{width:72px;min-height:38px;text-align:right;padding:4px 6px;font-variant-numeric:tabular-nums}.rain-control input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--blue);cursor:pointer}.limit-row{display:flex;justify-content:space-between;font-size:.66rem;color:var(--muted)}
+@media(max-width:380px){.rain-row{align-items:flex-start;flex-direction:column;gap:2px}}
+
+.scene-mode{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 0}.scene-mode button{font-size:.83rem}.scene-mode [aria-pressed=true]{background:var(--quiet);border-color:var(--blue);color:var(--blue-dark)}
+.flood-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}.flood-control{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#f6fafc}.flood-control label{display:flex;justify-content:space-between;gap:5px;font-size:.83rem;color:var(--muted)}.flood-control output{font-weight:750;color:var(--ink);white-space:nowrap}.flood-control input{width:100%;height:32px;margin:0;accent-color:var(--blue)}.flood-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}.flood-tools button{font-size:.79rem}
+@media(max-width:380px){.flood-controls{grid-template-columns:1fr}}
+
+.compare-scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.compare-card{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f8fbfc;min-width:0}
+.compare-card h3,.compare-result{padding:7px 9px}.compare-card canvas{display:block;width:100%;height:auto;background:#dae9ef}
+.compare-result strong{display:block;color:var(--blue-dark);font-size:1.08rem}
+.compare-copy{margin:5px 0 6px}.flood-tools [aria-pressed=true]{background:var(--quiet);border-color:var(--blue);color:var(--blue-dark)}
+@media(max-width:420px){.compare-scenes{gap:6px}.compare-card h3,.compare-result{padding:5px 6px}.compare-result .small{font-size:.75rem}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to replay</a>
-<header><div class="mast wrap"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span> Assam Rainfall Lab</div><a href="#results">Backtest results ↓</a></div></header>
+<a href="#main" class="skip">Skip to simulator</a>
+<header><div class="wrap"><span class="brand">Assam Rainfall Baseline</span><a class="header-link" href="#results">Backtest results ↓</a></div></header>
 <main id="main" class="wrap">
 <section aria-labelledby="title">
-<div class="intro" data-enter><p class="eyebrow">Assam · Hourly rainfall</p><h1 id="title">Explore an extreme rainfall alert.</h1><p id="mode-description">See what was known before an alert, then reveal the next hour to check the outcome.</p>
-<div class="mode-switch" role="group" aria-label="Simulator mode">
-<button type="button" id="mode-replay" aria-pressed="true">Historical replay</button>
-<button type="button" id="mode-custom" aria-pressed="false">Custom readings</button>
-</div></div>
-<div class="deck" data-visual data-moment="rainfall-replay">
-<div class="mainpane">
-<div class="toolbar">
-<label class="field" for="scenario">Archived scenario<select id="scenario"></select></label>
-<label class="field" for="district" id="district-field" hidden>District<select id="district"></select></label>
-<label class="field" for="model">Alert method<select id="model"><option value="rule">Previous-hour rainfall rule</option><option value="logistic">Episode-start logistic model</option></select></label>
-</div>
-<div id="replay-panel">
-<div class="chart-head"><h2 id="chart-title">Hourly rainfall</h2><span class="units">mm · IST</span></div>
-<canvas class="chart" id="chart" role="img" aria-labelledby="chart-title" aria-describedby="chart-summary"></canvas>
-<div class="legend" aria-label="Chart legend"><span><i class="dot"></i>Known at issuance</span><span><i class="dot dim"></i>Revealed target</span><span><i class="dash"></i>District extreme threshold</span></div>
-<div class="timeline"><label for="hour">Target hour</label><input id="hour" type="range" min="6" value="12"><output id="target-time" for="hour"></output></div>
-<div class="actions"><button id="prev" type="button" aria-label="Previous target hour">Previous</button><button id="reveal" type="button" class="accent">Reveal next hour</button><button id="next" type="button" aria-label="Next target hour">Next</button><button id="reset" type="button">Reset</button></div>
-</div>
-<div id="custom-panel" hidden>
-<h2 class="field-title">Six completed hours</h2>
-<p class="micro" id="readings-help">Enter rainfall in mm, oldest to newest. Enter 0 for a dry hour.</p>
-<form id="custom-form">
-<div id="custom-fields" class="custom-fields"></div>
-<p id="input-error" class="field-error" role="alert" hidden></p>
-<div class="actions"><button class="accent" type="submit">Score next hour</button><button type="button" id="load-example">Use replay readings</button><button type="button" id="clear-inputs">Clear</button></div>
-</form>
-<div class="reasoning" id="custom-reasoning" hidden>
-<h3>How the score was built</h3>
-<dl class="terms" id="score-terms"></dl>
-<p class="micro" id="terms-help"></p>
-</div>
-</div>
-</div>
-<aside class="side" aria-label="Forecast and result">
-<div><div class="kicker" id="input-heading">Information at issuance</div><p class="time-row" id="issue-time"></p><dl class="inputs" id="inputs"></dl></div>
-<hr>
-<div class="reading" aria-live="polite"><h2>Forecast</h2><p id="prediction" class="status"></p><p id="score" class="micro"></p></div>
-<hr>
-<div class="reading" aria-live="polite"><h2 id="outcome-heading">Observed outcome</h2><p id="outcome" class="status"></p><p id="chart-summary" class="micro"></p></div>
-</aside>
+<div class="intro" data-enter><p class="kicker">One hour ahead · Assam</p><h1 id="title">Will extreme rain start next hour?</h1><p>Replay a real case or set the rain yourself. Watch how much would collect if the latest hourly rate held.</p>
+<div class="mode" role="group" aria-label="Simulator mode"><button id="replay-mode" aria-pressed="true">Historical replay</button><button id="custom-mode" aria-pressed="false">Custom readings</button></div></div>
+<div class="deck" data-visual data-moment="rainfall-chart">
+ <div class="chart-pane">
+ <div id="replay-panel">
+  <label class="field" for="case">Archived case<select id="case"></select></label>
+  <div class="controls"><button id="previous" aria-label="Previous target hour">Previous</button><button class="primary" id="reveal">Reveal next hour</button><button id="next" aria-label="Next target hour">Next</button></div>
+ </div>
+ <form id="custom-panel" hidden>
+  <label class="field" for="district">District<select id="district"></select></label>
+  <p class="small" style="margin-top:10px">Adjust six completed hours, oldest first. Drag or type a value from 0 to 100 mm.</p>
+  <div id="readings" class="readings"></div>
+  <p class="error" role="alert" id="error" hidden></p>
+  <div class="controls"><button class="primary" type="button" id="example">Load Baksa example</button><button type="button" id="zero">Reset to zero</button></div>
+ </form>
+ <div class="scene-mode" role="group" aria-label="Scene controls"><button id="collector-mode" aria-pressed="true">Rain collector</button><button id="flood-mode" aria-pressed="false">Flood demo</button><button id="play-baksa" class="primary" type="button">Play Baksa comparison</button></div>
+ <div class="scene-head"><h2 id="scene-title">If the rain keeps falling</h2><p class="small" id="scene-kind">Illustrated scene · constant-rate scenario</p></div>
+ <div id="flood-settings" hidden>
+  <div class="flood-controls">
+   <div class="flood-control"><label for="flood-rain">Rain rate <output id="flood-rain-label" for="flood-rain"></output></label><input id="flood-rain" type="range" min="0" max="100" step="0.1" value="40"><div class="limit-row"><span>0</span><span>100 mm/h</span></div></div>
+   <div class="flood-control" id="single-drain-control"><label for="flood-drain">Drainage <output id="flood-drain-label" for="flood-drain"></output></label><input id="flood-drain" type="range" min="0" max="100" step="0.1" value="15"><div class="limit-row"><span>0</span><span>100 mm/h</span></div></div>
+  </div>
+  <div class="flood-tools"><button id="use-latest" type="button">Use latest rain</button><button id="rewind-flood" type="button">Start from dry ground</button><button id="compare-drainage" type="button" aria-pressed="false" aria-controls="drainage-comparison">Compare drainage</button></div>
+ </div>
+ <div class="landscape" id="single-scene">
+   <canvas id="rain-scene" width="720" height="330" role="img" aria-labelledby="scene-title" aria-describedby="scene-alt"></canvas>
+   <span class="scene-readout" id="scene-rate"></span>
+   <span class="chart-alt" id="scene-alt"></span>
+ </div>
+ <div id="drainage-comparison" hidden>
+  <p class="small compare-copy">Both villages start dry and share the rain rate and time below. Set drainage separately to see what changes.</p>
+  <div class="flood-controls">
+   <div class="flood-control"><label for="drain-left">Village A drainage <output id="drain-left-label" for="drain-left"></output></label><input id="drain-left" type="range" min="0" max="100" step="0.1" value="0"><div class="limit-row"><span>0</span><span>100 mm/h</span></div></div>
+   <div class="flood-control"><label for="drain-right">Village B drainage <output id="drain-right-label" for="drain-right"></output></label><input id="drain-right" type="range" min="0" max="100" step="0.1" value="25"><div class="limit-row"><span>0</span><span>100 mm/h</span></div></div>
+  </div>
+  <div class="compare-scenes">
+   <article class="compare-card"><h3 id="village-left">Village A</h3><canvas id="scene-left" width="720" height="330" role="img" aria-labelledby="village-left" aria-describedby="depth-left stage-left"></canvas><p class="compare-result"><strong id="depth-left"></strong><span class="small" id="stage-left"></span></p></article>
+   <article class="compare-card"><h3 id="village-right">Village B</h3><canvas id="scene-right" width="720" height="330" role="img" aria-labelledby="village-right" aria-describedby="depth-right stage-right"></canvas><p class="compare-result"><strong id="depth-right"></strong><span class="small" id="stage-right"></span></p></article>
+  </div>
+ </div>
+ <div class="scene-controls">
+   <label class="field" for="minutes">Time forward <output id="minutes-label" for="minutes"></output><input id="minutes" type="range" min="0" max="180" value="60" step="1"></label>
+   <button id="play-scene" type="button">Play rain</button>
+ </div>
+ <div class="scenario-facts" id="rain-facts">
+   <div class="scenario-fact"><span class="small">Extra rainfall collected</span><strong id="scene-total"></strong><span class="small" id="scene-summary"></span></div>
+   <div class="scenario-fact"><label class="field" for="rain-target">Rainfall amount to check</label><select id="rain-target"><option value="25">25 mm</option><option value="50" selected>50 mm</option><option value="100">100 mm</option></select><strong id="scene-eta"></strong></div>
+ </div>
+ <p class="small scene-explain" id="scene-hour"></p>
+ <div id="flood-facts" hidden>
+  <div class="scenario-facts" id="single-flood-results">
+   <div class="scenario-fact"><span class="small">Water on the ground in the demo</span><strong id="flood-depth"></strong><span class="small" id="flood-net"></span></div>
+   <div class="scenario-fact"><span class="small">What the scene shows</span><strong id="flood-stage"></strong><span class="small" id="flood-explanation"></span></div>
+  </div>
+  <p class="small scene-limit">This toy scene starts with dry ground and treats drainage as a constant removal rate. House and water heights are illustrative. Moving a slider recalculates the scene from dry ground with those settings. The trained rainfall alert is separate. This view gives no real flood timing or safety guidance.</p>
+ </div>
+ <p class="small scene-limit" id="collector-limit">The collector shows rain accumulating, not river rise. A rainfall amount reached over several hours does not establish a cloudburst. This model does not estimate flood timing; that also depends on soil, drainage, terrain, and stream conditions. <a href="https://www.weather.gov/phi/FlashFloodingDefinition">Why flood timing varies</a></p>
+ </div>
+ <aside class="status-pane" aria-label="Prediction and evidence">
+  <h2>Next-hour forecast</h2>
+  <p id="forecast" class="status" aria-live="polite"></p><p id="score" class="small"></p>
+
+  <dl id="totals" class="details"></dl>
+  <details class="terms" id="terms" hidden><summary>How the score adds up</summary><dl id="contributions" class="details"></dl><p class="small">The fitted model uses the log of each total plus one, scaled using training data. The terms above sum to its score.</p></details>
+  <div class="aside-section"><h3 id="observed-title">Archived outcome</h3><p id="observed" class="small" aria-live="polite"></p></div>
+  <div class="controls"><button id="download" disabled>Download prediction CSV</button></div>
+ </aside>
 </div>
 </section>
-<section class="results" id="results" aria-labelledby="results-title">
-<h2 id="results-title">What the backtest found</h2>
-<p class="micro">Trained on 2018–2022. Cutoffs set on 2023 under a shared cap of 144 false-alarm hours. Checked on 2024–2025.</p>
-<div class="result-scroll"><table><thead><tr><th scope="col">Method</th><th scope="col">First-hour hits</th><th scope="col">False alarms</th><th scope="col">Ongoing extreme alerts</th></tr></thead><tbody id="metrics"></tbody></table></div>
-<p class="fine">The replay uses selected archived examples. The results table covers the full test set. A false alarm is an alert during a non-extreme district-hour. The event label uses a district-specific ERA5 rainfall threshold, so this simulator measures an extreme-rainfall proxy. A live use case needs measurements available at issuance.</p>
+<section class="results" id="results" aria-labelledby="results-title"><h2 id="results-title">Historical backtest</h2>
+<p class="small">Trained on 2018–2022. Alert cutoff chosen on 2023 under a validation budget of 144 false-alarm hours. Evaluated on 2024–2025.</p>
+<div class="results-grid"><div class="fact"><strong id="hit-count"></strong><span>Episode starts caught on the first hour</span></div><div class="fact"><strong id="false-count"></strong><span>Alerts during non-extreme hours</span></div></div>
+<p class="small">The model predicts a district-level extreme-rainfall proxy from archived data. A verified cloudburst forecast requires independent event labels and timely observations.</p>
 </section>
 </main>
 <script type="application/json" id="replay-data">{"model":{"schema_version":1,"window_hours":[1,3,6],"district_extreme_threshold_mm":{"Bajali":28.1,"Baksa":30.0,"Barpeta":33.0,"Biswanath":18.1,"Bongaigaon":38.1,"Cachar":29.0,"Charaideo":17.8,"Chirang":37.6,"Darrang":25.0,"Dhemaji":18.5,"Dhubri":34.7,"Dibrugarh":19.2,"Dima Hasao":19.7,"Goalpara":30.6,"Golaghat":17.7,"Hailakandi":19.7,"Hojai":16.5,"Jorhat":17.3,"K.Anglong":15.8,"Kamrup":32.7,"Kamrup Metro":21.0,"Karimganj":20.8,"Kokrajhar":36.8,"Lakhimpur":17.7,"Majuli":18.6,"Morigaon":21.1,"Nagaon":18.7,"Nalbari":33.9,"Sivsagar":21.3,"Sonitpur":24.4,"South Salmara Mancachar":24.0,"Tamulpur":25.9,"Tinsukia":20.1,"Udalguri":24.7,"West Karbi Anglong":18.7},"year_splits":{"train":[2018,2019,2020,2021,2022],"validation":[2023],"test":[2024,2025]},"cutoffs":{"rule":22.2,"logistic":5.673425746380561},"logistic":{"mean":[0.26764768389863375,0.5696525053049954,0.8948648686698761],"scale":[0.4797357131178708,0.7612469453383898,0.9532909843319191],"weights":[1.3994592561001507,-0.3082450473848407,0.2072818402851446],"intercept":-2.1632691128700685}},"report":{"budget":144,"windows":[1,3,6],"splits":{"train":{"rows":771750,"episode_starts":178,"extreme_hours":208,"excluded_warmup_hours":1050},"validation":{"rows":154350,"episode_starts":57,"extreme_hours":65,"excluded_warmup_hours":210},"test":{"rows":308700,"episode_starts":80,"extreme_hours":102,"excluded_warmup_hours":420}},"models":{"rule":{"cutoff":22.2,"validation":{"average_precision":0.05005411934313808,"alerts":73,"hits":10,"false_alarms":63,"missed":55,"precision":0.136986301369863,"recall":0.15384615384615385,"extreme_episodes":57,"episodes_hit":8,"episodes_missed":49,"episodes_hit_on_first_hour":4,"ongoing_extreme_alert_hours":6,"alerts_outside_first_hour":69,"onset_average_precision":0.012996093236416269,"onset_precision":0.0547945205479452,"onset_recall":0.07017543859649122},"test":{"average_precision":0.09709912639849488,"alerts":106,"hits":22,"false_alarms":84,"missed":80,"precision":0.20754716981132076,"recall":0.21568627450980393,"extreme_episodes":80,"episodes_hit":14,"episodes_missed":66,"episodes_hit_on_first_hour":6,"ongoing_extreme_alert_hours":16,"alerts_outside_first_hour":100,"onset_average_precision":0.015194832312579388,"onset_precision":0.05660377358490566,"onset_recall":0.075}},"logistic":{"cutoff":5.673425746380561,"validation":{"average_precision":0.0513978448251676,"alerts":65,"hits":10,"false_alarms":55,"missed":55,"precision":0.15384615384615385,"recall":0.15384615384615385,"extreme_episodes":57,"episodes_hit":8,"episodes_missed":49,"episodes_hit_on_first_hour":4,"ongoing_extreme_alert_hours":6,"alerts_outside_first_hour":61,"onset_average_precision":0.013341734043386629,"onset_precision":0.06153846153846154,"onset_recall":0.07017543859649122},"test":{"average_precision":0.09603610822987403,"alerts":102,"hits":21,"false_alarms":81,"missed":81,"precision":0.20588235294117646,"recall":0.20588235294117646,"extreme_episodes":80,"episodes_hit":13,"episodes_missed":67,"episodes_hit_on_first_hour":6,"ongoing_extreme_alert_hours":15,"alerts_outside_first_hour":96,"onset_average_precision":0.015412852117483982,"onset_precision":0.058823529411764705,"onset_recall":0.075}}}},"cases":[{"id":"hit","district":"Baksa","focus":12,"threshold":30.0,"times":["2024-06-30T15:00","2024-06-30T16:00","2024-06-30T17:00","2024-06-30T18:00","2024-06-30T19:00","2024-06-30T20:00","2024-06-30T21:00","2024-06-30T22:00","2024-06-30T23:00","2024-07-01T00:00","2024-07-01T01:00","2024-07-01T02:00","2024-07-01T03:00","2024-07-01T04:00","2024-07-01T05:00","2024-07-01T06:00","2024-07-01T07:00","2024-07-01T08:00","2024-07-01T09:00","2024-07-01T10:00","2024-07-01T11:00","2024-07-01T12:00","2024-07-01T13:00","2024-07-01T14:00","2024-07-01T15:00"],"rain":[3.8,4.1,1.2,5.1,2.7,0.4,1.4,5.6,12.0,17.3,19.4,23.9,36.8,27.8,21.8,2.4,6.1,8.3,5.9,3.5,2.1,1.6,1.0,1.2,3.8],"referenceLogits":[-2.192942578009478,-0.4428649075532016,2.3562477240929125,4.08744300877465,4.926255914657283,5.1866769730493205,5.7561908059775675,6.94173366182414,6.146631922598756,5.489654176768013,0.1178385001313842,2.4561599297823253,3.441765293676516,2.421846526028334,1.1400727727372386,0.10421081215306227,-0.2441948686719253,-0.9051647868539849,-0.6361645478093092]},{"id":"false_alarm","district":"Bajali","focus":12,"threshold":28.1,"times":["2025-05-07T16:00","2025-05-07T17:00","2025-05-07T18:00","2025-05-07T19:00","2025-05-07T20:00","2025-05-07T21:00","2025-05-07T22:00","2025-05-07T23:00","2025-05-08T00:00","2025-05-08T01:00","2025-05-08T02:00","2025-05-08T03:00","2025-05-08T04:00","2025-05-08T05:00","2025-05-08T06:00","2025-05-08T07:00","2025-05-08T08:00","2025-05-08T09:00","2025-05-08T10:00","2025-05-08T11:00","2025-05-08T12:00","2025-05-08T13:00","2025-05-08T14:00","2025-05-08T15:00","2025-05-08T16:00"],"rain":[0.0,0.0,0.0,0.1,0.3,1.0,0.3,0.4,1.7,4.4,5.4,22.8,22.1,7.3,11.5,0.4,0.3,2.3,3.6,1.4,0.0,0.1,0.1,0.0,0.0],"referenceLogits":[-1.0500737776038578,-2.313531027976331,-2.082589936017736,-0.16494490347768775,1.6758086371653311,2.061337770488098,5.694574158178566,5.53909074533771,2.5629615947245874,3.884805724570307,-2.2181432852976757,-2.278374487464074,0.8407865084126587,1.4561864875099513,-0.5542407048408062,-3.155710910518344,-2.5305527885454984,-2.238410018754032,-2.5850491651205925]},{"id":"miss","district":"Bajali","focus":12,"threshold":28.1,"times":["2025-06-29T01:00","2025-06-29T02:00","2025-06-29T03:00","2025-06-29T04:00","2025-06-29T05:00","2025-06-29T06:00","2025-06-29T07:00","2025-06-29T08:00","2025-06-29T09:00","2025-06-29T10:00","2025-06-29T11:00","2025-06-29T12:00","2025-06-29T13:00","2025-06-29T14:00","2025-06-29T15:00","2025-06-29T16:00","2025-06-29T17:00","2025-06-29T18:00","2025-06-29T19:00","2025-06-29T20:00","2025-06-29T21:00","2025-06-29T22:00","2025-06-29T23:00","2025-06-30T00:00","2025-06-30T01:00"],"rain":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.2,0.2,4.3,29.0,8.8,0.2,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.4],"referenceLogits":[-2.90794994265508,-2.90794994265508,-2.90794994265508,-2.6477852497445498,-2.4252801458225166,-2.4521091305150846,1.6344685196624722,6.351853071697009,3.0470045084031963,-3.0382055358271804,-2.74546939577019,-2.1943450286857162,-2.1493881236662666,-2.4051164885911365,-2.8509019389943875,-2.887225872258488,-2.90794994265508,-2.90794994265508,-2.90794994265508]},{"id":"quiet","district":"Bajali","focus":12,"threshold":28.1,"times":["2024-05-01T00:00","2024-05-01T01:00","2024-05-01T02:00","2024-05-01T03:00","2024-05-01T04:00","2024-05-01T05:00","2024-05-01T06:00","2024-05-01T07:00","2024-05-01T08:00","2024-05-01T09:00","2024-05-01T10:00","2024-05-01T11:00","2024-05-01T12:00","2024-05-01T13:00","2024-05-01T14:00","2024-05-01T15:00","2024-05-01T16:00","2024-05-01T17:00","2024-05-01T18:00","2024-05-01T19:00","2024-05-01T20:00","2024-05-01T21:00","2024-05-01T22:00","2024-05-01T23:00","2024-05-02T00:00"],"rain":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"referenceLogits":[-2.90794994265508,-2.90794994265508,-2.90794994265508,-2.90794994265508,-2.90794994265508,-2.90794994265508,-2.6477852497445653,-2.925818987239026,-2.6640984093454634,-2.9068993932802156,-2.9068993932802156,-2.8683062782996593,-2.88722587225847,-2.88722587225847,-2.90794994265508,-2.90794994265508,-2.90794994265508,-2.90794994265508,-2.90794994265508]}]}</script>
 <script>
 "use strict";
-const data = JSON.parse(document.getElementById("replay-data").textContent);
-const byId = id => document.getElementById(id);
-const controls = {scenario: byId("scenario"), model: byId("model"), hour: byId("hour"), district: byId("district")};
-const canvas = byId("chart");
-const ctx = canvas.getContext("2d");
-const state = {index: 0, hour: data.cases[0].focus, reveal: false, model: "rule",
-  mode: "replay", models: {replay: "rule", custom: "logistic"}, customRain: null};
-const targetHours = [1, 3, 6];
-const shortTime = stamp => stamp.slice(11, 16);
-const dateTime = stamp => {
-  const [date, time] = stamp.split("T");
-  const [year, month, day] = date.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"})
-    .format(new Date(Date.UTC(year, month - 1, day))) + " · " + time + " IST";
-};
-const fixed = n => Number(n).toFixed(1);
-function forecast(rain, index, method) {
-  const inputs = targetHours.map(n => rain.slice(index - n, index).reduce((a, b) => a + b, 0));
-  let score = inputs[0];
-  let contributions = [];
-  if (method === "logistic") {
-    const spec = data.model.logistic;
-    contributions = inputs.map((value, i) =>
-      (Math.log1p(value) - spec.mean[i]) / spec.scale[i] * spec.weights[i]);
-    score = spec.intercept + contributions.reduce((a, b) => a + b, 0);
-  }
-  const cutoff = data.model.cutoffs[method];
-  return {inputs, score, cutoff, alert: score >= cutoff, contributions};
+const by = id => document.getElementById(id);
+const data = JSON.parse(by("replay-data").textContent), model = data.model;
+const state = {mode:"replay", index:0, hour:data.cases[0].focus, revealed:false, custom:Array(6).fill(0)};
+const fmt = n => Number(n).toFixed(1);
+const method = model.logistic;
+const sliders = [], inputs = []; const MAX_RAIN_MM = 100;
+let current = null;
+
+function scoreRain(rain) {
+  const totals = model.window_hours.map(n => rain.slice(-n).reduce((sum, value) => sum + value, 0));
+  const terms = totals.map((value,i) => (Math.log1p(value) - method.mean[i]) / method.scale[i] * method.weights[i]);
+  const score = method.intercept + terms.reduce((sum, value) => sum + value, 0);
+  return {totals, terms, score, alert: score >= model.cutoffs.logistic};
 }
-function observed(scene, index, alert) {
-  const rain = scene.rain[index];
-  const extreme = rain >= scene.threshold;
-  const onset = extreme && scene.rain[index - 1] < scene.threshold;
-  if (onset) return {title: alert ? "First hour caught" : "Episode start missed", kind: alert ? "good" : "warn"};
-  if (extreme) return {title: alert ? "Ongoing extreme alerted" : "Ongoing extreme", kind: "warn"};
-  return {title: alert ? "False alarm" : "No extreme rainfall", kind: alert ? "warn" : "good"};
+function selectMode(mode) {
+  state.mode = mode;
+  by("replay-mode").setAttribute("aria-pressed", String(mode === "replay"));
+  by("custom-mode").setAttribute("aria-pressed", String(mode === "custom"));
+  by("replay-panel").hidden = mode !== "replay";
+  by("custom-panel").hidden = mode !== "custom";
+  render();
 }
-function draw(scene) {
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  if (!width || !height) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = width * dpr; canvas.height = height * dpr; ctx.scale(dpr, dpr);
-  const left = 34, right = width - 10, top = 17, bottom = height - 30;
-  const start = Math.max(0, state.hour - (width < 400 ? 8 : 12));
-  const end = Math.min(scene.rain.length, state.hour + 3);
-  const step = (right - left) / (end - start);
-  const visible = scene.rain.slice(start, state.hour + Number(state.reveal));
-  const maximum = Math.max(10, Math.ceil(Math.max(scene.threshold, ...visible) / 10) * 10);
-  const y = value => bottom - (bottom - top) * value / maximum;
-  const x = index => left + (index - start) * step;
-  ctx.fillStyle = "#142725"; ctx.fillRect(x(state.hour), top, step, bottom - top);
-  ctx.font = "11px system-ui"; ctx.textBaseline = "middle";
-  for (let i = 0; i <= 4; i++) {
-    const value = maximum * i / 4;
-    ctx.fillStyle = "#a9bbb8"; ctx.fillText(String(+value.toFixed(1)), 2, y(value));
-    ctx.strokeStyle = "#2b3f40";
-    ctx.beginPath(); ctx.moveTo(left, y(value)); ctx.lineTo(right, y(value)); ctx.stroke();
+function obtainSample() {
+  if (state.mode === "custom") {
+    const district = by("district").value;
+    return {district, rain:state.custom, values:state.custom || Array(6).fill(null),
+      labels:["−6","−5","−4","−3","−2","−1"], targetIndex:-1, actual:null, target:""};
   }
-  for (let i = start; i < end; i++) {
-    if (i < state.hour || (i === state.hour && state.reveal)) {
-      const value = scene.rain[i];
-      ctx.fillStyle = i < state.hour ? (i >= state.hour - 6 ? "#67b6a0" : "#40776b") :
-        (value >= scene.threshold ? "#ffc382" : "#879c9b");
-      ctx.fillRect(x(i) + step * .18, y(value), step * .64, bottom - y(value));
+  const scene = data.cases[state.index], end = state.hour;
+  const start = end - 6;
+  return {district:scene.district, rain:scene.rain.slice(start,end),
+    values:[...scene.rain.slice(start,end),state.revealed ? scene.rain[end] : null],
+    labels:scene.times.slice(start,end+1).map(stamp => stamp.slice(11,16)),
+    targetIndex:6, actual:state.revealed ? scene.rain[end] : null, target:scene.times[end]};
+}
+const sceneCanvas=by("rain-scene");
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+let sceneAnimation=null, sceneClock=null, rainFrame=0, sceneMode="collector", compareDrainage=false;
+const rememberedMinutes={collector:60,flood:0};
+const maxSceneMinutes=Number(by("minutes").max);
+const baksaComparisonMinutes=120;
+let sceneEndMinute=maxSceneMinutes;
+const baksaCaseIndex=data.cases.findIndex(scene=>
+  scene.district==="Baksa" && scene.times[scene.focus]==="2024-07-01T03:00"
+);
+by("play-baksa").disabled=baksaCaseIndex<0;
+
+function flat(ctx, points, color) {
+  ctx.fillStyle=color; ctx.beginPath();
+  points.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  ctx.closePath(); ctx.fill();
+}
+function ellipse(ctx, x,y,rx,ry,color) {
+  ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
+}
+function block(ctx, x,y,w,h,color) {ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
+function house(ctx, x,y,scale,color,roof) {
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ellipse(ctx, 31,4,46,9,"#adc5a6");
+  block(ctx, 0,-44,61,44,color);block(ctx, 61,-44,14,44,"#c5bba7");
+  flat(ctx, [[-9,-43],[29,-75],[71,-43]],roof);
+  flat(ctx, [[29,-75],[47,-75],[83,-43],[71,-43]],"#536a70");
+  block(ctx, 9,-33,13,12,"#d6e9e7");block(ctx, 39,-31,13,31,"#6c7972");
+  block(ctx, 19,-61,7,13,roof);
+  ctx.restore();
+}
+function tree(ctx, x,y,scale) {
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  block(ctx, -3,-26,6,26,"#78816a");
+  ellipse(ctx, 0,-33,15,24,"#76998a");
+  ellipse(ctx, -8,-30,9,14,"#86aa98");
+  ctx.restore();
+}
+function waterline(depth) {
+  return Math.max(182, 298 - depth * 2);
+}
+function drawFloodWater(ctx, depth,frame) {
+  if (depth<=0)return;
+  const y=waterline(depth);
+  ctx.fillStyle="rgba(70, 151, 181, .66)";
+  ctx.beginPath();ctx.moveTo(0,y+9);ctx.bezierCurveTo(110,y+2,240,y-3,335,y+6);
+  ctx.bezierCurveTo(458,y+15,548,y-7,720,y+4);
+  ctx.lineTo(720,330);ctx.lineTo(0,330);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#d9f6f7";ctx.lineWidth=2;
+  for(const [x,row,w] of [[64,19,65],[194,26,76],[314,14,55],[466,27,74],[585,18,67]]){
+    if(y+row>326)continue;
+    const ripple=Math.sin(frame/430+x)*5;
+    ctx.beginPath();ctx.moveTo(x+ripple,y+row);ctx.lineTo(x+w+ripple,y+row);ctx.stroke();
+  }
+}
+function drawDrain(ctx, effectiveDrain,frame) {
+  ctx.fillStyle="#173d52";ctx.font="700 12px system-ui";ctx.textAlign="center";ctx.fillText("DRAIN OUTLET",630,272);ctx.textAlign="start";
+  block(ctx, 603,280,49,23,"#587480");block(ctx, 609,285,37,15,"#254a59");
+  ctx.strokeStyle="#adc6ce";ctx.lineWidth=2;
+  for(let x=613;x<=643;x+=7){ctx.beginPath();ctx.moveTo(x,286);ctx.lineTo(x,299);ctx.stroke();}
+  if(effectiveDrain>0) {
+    ctx.strokeStyle="#dcf7fb";ctx.lineWidth=Math.min(4,1+effectiveDrain/20);
+    for(let i=0;i<3;i++){
+      const dx=(frame/50+i*7)%23;
+      ctx.beginPath();ctx.moveTo(621+i*5,299+dx*.45);ctx.lineTo(617+i*6,308+dx*.45);ctx.stroke();
     }
-    if (i === state.hour || (i - state.hour) % (width < 400 ? 3 : 2) === 0) {
-      ctx.textAlign = "center"; ctx.fillStyle = i === state.hour ? "#94e4be" : "#a9bbb8";
-      ctx.fillText(shortTime(scene.times[i]), x(i) + step / 2, bottom + 16); ctx.textAlign = "start";
+  }
+}
+function drawRain(rate,total,frame,flood=null,canvas=sceneCanvas) {
+  const ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  const wet=rate>0, phase=frame/18;
+  block(ctx, 0,0,720,330,wet?"#d6e6ed":"#e6f3f6");
+  flat(ctx, [[0,150],[95,80],[178,130],[254,85],[343,138],[447,72],[550,124],[628,77],[720,127],[720,250],[0,250]],"#a5bdb7");
+  flat(ctx, [[0,166],[108,127],[193,162],[285,117],[364,172],[466,123],[567,161],[665,130],[720,157],[720,271],[0,271]],"#8cae9e");
+  flat(ctx, [[0,185],[111,169],[217,185],[338,160],[433,187],[539,171],[720,186],[720,330],[0,330]],"#c0d7b4");
+  flat(ctx, [[410,191],[720,200],[720,273],[602,262],[487,236],[366,242],[281,278],[0,296],[0,267],[214,245],[306,213]],"#a8c7ac");
+  ctx.fillStyle="#86becb";ctx.beginPath();ctx.moveTo(720,255);ctx.bezierCurveTo(569,227,529,230,452,254);
+  ctx.bezierCurveTo(337,289,284,274,187,302);ctx.lineTo(90,330);ctx.lineTo(720,330);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#bfe3e6";ctx.lineWidth=2;
+  for (const [x,y,w] of [[216,311,94],[334,291,80],[469,272,111],[566,310,103],[453,324,81]]) {
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y-3);ctx.stroke();
+  }
+  house(ctx, 117,227,.93,"#fcf1db","#597d84");house(ctx, 212,226,.69,"#f4dfbd","#8e725c");house(ctx, 320,207,.57,"#fbedd6","#687f80");
+  tree(ctx, 74,228,1.05);tree(ctx, 101,207,.73);tree(ctx, 296,224,.68);tree(ctx, 420,218,.9);tree(ctx, 459,211,.59);tree(ctx, 552,222,.63);tree(ctx, 586,216,.67);
+  if(flood)drawFloodWater(ctx, flood.depth,frame);
+  const cloud=wet?"#8ea8b4":"#f3f9f9";
+  for(const [x,y,w] of [[140,56,82],[349,56,106],[566,65,92]]) {
+    ellipse(ctx, x,y,w,17,cloud);ellipse(ctx, x-w*.2,y-13,w*.42,23,cloud);ellipse(ctx, x+w*.24,y-9,w*.35,21,cloud);
+  }
+  if(wet){
+    const drops=Math.min(168,Math.ceil(14+rate*1.46));ctx.strokeStyle="#5389a2";ctx.globalAlpha=.48;ctx.lineWidth=1.4;ctx.beginPath();
+    for(let i=0;i<drops;i++){
+      const x=((i*107+Math.sin(i)*44+720)%720+720)%720;
+      const y=40+((i*73+phase*(4+(i%4)) )%252);
+      ctx.moveTo(x,y);ctx.lineTo(x-4,y+9+(i%6));
+    }
+    ctx.stroke();ctx.globalAlpha=1;
+  }
+  if(flood){drawDrain(ctx, flood.effectiveDrain,frame);return;}
+  // The cylinder is a rainfall collector. The river stays unchanged.
+  ellipse(ctx, 625,304,61,8,"#679eac");block(ctx, 604,193,48,101,"#f3fbfb");
+  const fill=88*Math.min(total/100,1);
+  block(ctx, 608,289-fill,40,fill,"#418eae");
+  if(fill>0) ellipse(ctx, 628,289-fill,20,3,"#75bad0");
+  ctx.strokeStyle="#326781";ctx.lineWidth=3;ctx.strokeRect(604,193,48,101);
+  ellipse(ctx, 628,193,24,5,"#edf7fa");ctx.strokeStyle="#326781";ctx.beginPath();ctx.ellipse(628,193,24,5,0,0,Math.PI*2);ctx.stroke();
+  block(ctx, 596,296,65,7,"#426f80");
+  ctx.fillStyle="#173d52";ctx.font="700 12px system-ui";ctx.textAlign="center";ctx.fillText("RAIN COLLECTOR",628,178);ctx.textAlign="start";
+}
+function timeText(minutes) {
+  const rounded=Math.ceil(minutes-1e-9);
+  return rounded<60?rounded+" min":Math.floor(rounded/60)+" h "+(rounded%60)+" min";
+}
+function scenarioValues(sample,threshold,minutes,goal) {
+  const rate=sample.rain?.at(-1) ?? null;
+  return {rate, total:rate===null?null:rate*minutes/60,
+    eta:rate>0?60*goal/rate:null, oneHourExtreme:rate!==null&&rate>=threshold};
+}
+function floodValues(rain,drain,minutes) {
+  const net=Math.max(0,rain-drain), depth=net*minutes/60;
+  const front=waterline(depth);
+  const stage=depth===0?"No water buildup":front<=201?"Water reaches upper houses":
+    front<=222?"Water reaches lower houses":"Water spreading across low ground";
+  return {rain,drain,net,depth,stage,effectiveDrain:Math.min(rain,drain)};
+}
+function currentFlood(minutes,drainId="flood-drain") {
+  return floodValues(Number(by("flood-rain").value),Number(by(drainId).value),minutes);
+}
+function paintComparison(minutes,updateLabels) {
+  for (const side of ["left","right"]) {
+    const flood=currentFlood(minutes,"drain-"+side);
+    drawRain(flood.rain,0,rainFrame,flood,by("scene-"+side));
+    if(updateLabels){
+      by("drain-"+side+"-label").textContent=fmt(flood.drain)+" mm/h";
+      by("depth-"+side).textContent=fmt(flood.depth)+" mm buildup";
+      by("stage-"+side).textContent=flood.stage;
     }
   }
-  ctx.setLineDash([5, 4]); ctx.strokeStyle = "#ffc382";
-  ctx.beginPath(); ctx.moveTo(left, y(scene.threshold)); ctx.lineTo(right, y(scene.threshold)); ctx.stroke();
-  ctx.setLineDash([]);
 }
-function showForecast(result) {
-  byId("inputs").innerHTML = result.inputs.map((value, i) =>
-    "<div><dt>Past " + targetHours[i] + " h</dt><dd>" + fixed(value) + " <small>mm</small></dd></div>").join("");
-  byId("prediction").textContent = result.alert ? "Alert" : "No alert";
-  byId("prediction").className = "status " + (result.alert ? "warn" : "good");
-  byId("score").textContent = state.model === "rule" ?
-    fixed(result.score) + " mm last hour · cutoff " + fixed(result.cutoff) + " mm" :
-    "Model score " + result.score.toFixed(2) + " · cutoff " + result.cutoff.toFixed(2);
+function syncComparison() {
+  const comparing=sceneMode==="flood"&&compareDrainage;
+  by("compare-drainage").setAttribute("aria-pressed",String(comparing));
+  by("drainage-comparison").hidden=!comparing;
+  by("single-scene").hidden=comparing;
+  by("single-drain-control").hidden=comparing;
+  by("single-flood-results").hidden=comparing;
 }
-function renderReplay() {
-  const scene = data.cases[state.index];
-  const result = forecast(scene.rain, state.hour, state.model);
-  controls.hour.value = state.hour;
-  controls.hour.max = scene.rain.length - 1;
-  byId("target-time").textContent = shortTime(scene.times[state.hour]) + " IST";
-  byId("issue-time").textContent = dateTime(scene.times[state.hour - 1]);
-  showForecast(result);
-  const actual = state.reveal ? observed(scene, state.hour, result.alert) : {title: "Hidden", kind: ""};
-  byId("outcome").textContent = actual.title;
-  byId("outcome").className = "status " + actual.kind;
-  byId("chart-summary").textContent = state.reveal ?
-    fixed(scene.rain[state.hour]) + " mm by " + shortTime(scene.times[state.hour]) +
-    " IST · district threshold " + fixed(scene.threshold) + " mm." :
-    "Reveal the target rainfall. District threshold: " + fixed(scene.threshold) + " mm.";
-  byId("reveal").disabled = state.reveal;
-  byId("prev").disabled = state.hour <= 6;
-  byId("next").disabled = state.hour >= scene.rain.length - 1;
-  draw(scene);
+function renderFlood(minutes) {
+  const flood=currentFlood(minutes);
+  by("flood-rain-label").textContent=fmt(flood.rain)+" mm/h";
+  if(compareDrainage){paintComparison(minutes,true);return;}
+  by("flood-drain-label").textContent=fmt(flood.drain)+" mm/h";
+  by("scene-rate").textContent="Rain "+fmt(flood.rain)+" mm/h · drain "+fmt(flood.drain)+" mm/h";
+  by("scene-alt").textContent=flood.stage+". Illustrative water depth "+fmt(flood.depth)+" mm at "+timeText(minutes)+".";
+  by("flood-depth").textContent=fmt(flood.depth)+" mm";
+  by("flood-net").textContent=flood.net>0?"Building at "+fmt(flood.net)+" mm/h":"Rain is no faster than drainage";
+  by("flood-stage").textContent=flood.stage;
+  by("flood-explanation").textContent="At "+timeText(minutes)+" from dry ground in this scene.";
+  drawRain(flood.rain,0,rainFrame,flood);
 }
-function renderCustom() {
-  const district = controls.district.value;
-  const threshold = data.model.district_extreme_threshold_mm[district];
-  const rain = state.customRain;
-  byId("issue-time").textContent = "Six completed hours · " + district;
-  byId("outcome").className = "status";
-  byId("outcome").textContent = fixed(threshold) + " mm";
-  byId("chart-summary").textContent =
-    "An episode starts when the next hour reaches this threshold after a below-threshold hour. District sets the event threshold; the two alert scores use rainfall only." +
-    (rain && rain[5] >= threshold ? " Your latest hour is already extreme by this definition." : "");
-  byId("custom-reasoning").hidden = !rain;
-  if (!rain) {
-    byId("inputs").innerHTML = "";
-    byId("prediction").textContent = "Ready to score";
-    byId("prediction").className = "status";
-    byId("score").textContent = "Enter six readings and select Score next hour.";
-    return;
+function renderScene(sample,threshold) {
+  const minutes=Number(by("minutes").value), goal=Number(by("rain-target").value);
+  by("minutes-label").textContent=timeText(minutes);
+  if(sceneMode==="flood"){renderFlood(minutes);return;}
+  const {rate,total,eta,oneHourExtreme}=scenarioValues(sample,threshold,minutes,goal);
+  by("scene-rate").textContent=rate===null?"Enter six valid readings":fmt(rate)+" mm/h · assumed rate";
+  by("scene-total").textContent=total===null?"—":fmt(total)+" mm";
+  by("scene-summary").textContent=total===null?"No scenario until readings are valid.":"After "+timeText(minutes)+" at the latest hourly average.";
+  by("scene-alt").textContent=total===null?"No scenario until readings are valid.":fmt(total)+" mm of rain in the collector after "+timeText(minutes)+".";
+  by("scene-eta").textContent=eta===null?(rate===0?"Never at 0 mm/h":"—"):("In about "+timeText(eta));
+  by("scene-hour").textContent=rate===null?"":("If this rate held for one full hour, "+fmt(rate)+" mm would "+
+    (oneHourExtreme?"meet or exceed":"stay below")+" "+sample.district+"’s "+fmt(threshold)+" mm one-hour extreme threshold. The trained model’s alert uses all six inputs.");
+  drawRain(rate??0,total??0,rainFrame);
+}
+function refreshScene() {
+  const sample=obtainSample();
+  renderScene(sample,model.district_extreme_threshold_mm[sample.district]);
+}
+function stopScene() {
+  if(sceneAnimation!==null) cancelAnimationFrame(sceneAnimation);
+  sceneAnimation=null; sceneClock=null; by("play-scene").textContent="Play rain";
+}
+function advanceScene(now) {
+  if(sceneClock===null) sceneClock={started:now,minutes:Number(by("minutes").value)};
+  const elapsed=now-sceneClock.started;
+  const minute=Math.min(sceneEndMinute,sceneClock.minutes+Math.floor(elapsed/125));
+  if(!reduced.matches)rainFrame=now;
+  if(Number(by("minutes").value)!==minute){
+    by("minutes").value=minute;refreshScene();
+  } else if(!reduced.matches) {
+    const scene=obtainSample(), rate=scene.rain?.at(-1)??0;
+    if(sceneMode==="flood"){
+      if(compareDrainage)paintComparison(minute,false);
+      else {
+        const flood=currentFlood(minute);drawRain(flood.rain,0,rainFrame,flood);
+      }
+    } else drawRain(rate,rate*minute/60,rainFrame);
   }
-  const result = forecast(rain, rain.length, state.model);
-  showForecast(result);
-  if (state.model === "logistic") {
-    const labels = ["Intercept", "Past 1 h", "Past 3 h", "Past 6 h"];
-    const terms = [data.model.logistic.intercept, ...result.contributions];
-    byId("score-terms").innerHTML = labels.map((label, i) => {
-      const value = terms[i];
-      return "<div><dt>" + label + '</dt><dd class="' + (value >= 0 ? "plus" : "minus") +
-        '">' + (value >= 0 ? "+" : "") + value.toFixed(3) + "</dd></div>";
-    }).join("");
-    byId("terms-help").textContent =
-      "The terms add to the model score. An alert fires when the score meets or exceeds the cutoff. This score is not a probability.";
-  } else {
-    byId("score-terms").innerHTML =
-      "<div><dt>Latest completed hour</dt><dd>" + fixed(result.score) + " mm</dd></div>" +
-      "<div><dt>Alert cutoff</dt><dd>" + fixed(result.cutoff) + " mm</dd></div>";
-    byId("terms-help").textContent =
-      "This rule alerts when the latest completed hour meets or exceeds its cutoff. The older readings are not used by the rule.";
-  }
+  if(minute>=sceneEndMinute){stopScene();return;}
+  sceneAnimation=requestAnimationFrame(advanceScene);
+}
+by("minutes").addEventListener("input",()=>{
+  stopScene();
+  sceneEndMinute=maxSceneMinutes;
+  refreshScene();
+});
+by("rain-target").addEventListener("change",refreshScene);
+function selectScene(mode) {
+  if(mode===sceneMode)return;
+  stopScene();
+  rememberedMinutes[sceneMode]=Number(by("minutes").value);
+  sceneMode=mode;
+  sceneEndMinute=maxSceneMinutes;
+  const flood=mode==="flood";
+  by("collector-mode").setAttribute("aria-pressed",String(!flood));
+  by("flood-mode").setAttribute("aria-pressed",String(flood));
+  by("flood-settings").hidden=!flood;
+  by("flood-facts").hidden=!flood;
+  by("rain-facts").hidden=flood;
+  by("scene-hour").hidden=flood;
+  by("collector-limit").hidden=flood;
+  by("scene-title").textContent=flood?"Rainfall and drainage around the houses":"If the rain keeps falling";
+  by("scene-kind").textContent=flood?"Illustrated terrain · simplified water balance":"Illustrated scene · constant-rate scenario";
+  by("minutes").value=rememberedMinutes[mode];
+  syncComparison();
+  refreshScene();
+}
+by("collector-mode").addEventListener("click",()=>selectScene("collector"));
+by("flood-mode").addEventListener("click",()=>selectScene("flood"));
+by("flood-rain").addEventListener("input",refreshScene);
+by("flood-drain").addEventListener("input",refreshScene);
+by("drain-left").addEventListener("input",refreshScene);
+by("drain-right").addEventListener("input",refreshScene);
+by("compare-drainage").addEventListener("click",()=>{
+  compareDrainage=!compareDrainage;
+  syncComparison();
+  refreshScene();
+});
+by("use-latest").addEventListener("click",()=>{
+  const rate=obtainSample().rain?.at(-1);
+  if(rate!==undefined){by("flood-rain").value=Math.min(100,rate);refreshScene();}
+});
+by("rewind-flood").addEventListener("click",()=>{stopScene();by("minutes").value=0;refreshScene();});
+function startScene() {
+  if(Number(by("minutes").value)>=sceneEndMinute){by("minutes").value=0;refreshScene();}
+  by("play-scene").textContent="Pause";
+  sceneAnimation=requestAnimationFrame(advanceScene);
+}
+by("play-scene").addEventListener("click",()=>{
+  if(sceneAnimation!==null){stopScene();return;}
+  startScene();
+});
+by("play-baksa").addEventListener("click",()=>{
+  if(baksaCaseIndex<0)return;
+  stopScene();
+  const baksa=data.cases[baksaCaseIndex];
+  state.index=baksaCaseIndex;
+  state.hour=baksa.focus;
+  state.revealed=false;
+  by("case").value=String(baksaCaseIndex);
+  selectMode("replay");
+  selectScene("flood");
+  compareDrainage=true;
+  syncComparison();
+  by("flood-rain").value=baksa.rain[baksa.focus-1];
+  by("drain-left").value=0;
+  by("drain-right").value=25;
+  by("minutes").value=0;
+  sceneEndMinute=baksaComparisonMinutes;
+  rainFrame=0;
+  refreshScene();
+  startScene();
+});
+function actualOutcome(sample, threshold, alert) {
+  if (sample.actual === null) return "";
+  if (sample.actual < threshold) return alert ? "False alarm" : "No extreme rainfall";
+  if (sample.rain.at(-1) >= threshold) return "Ongoing extreme";
+  return alert ? "First hour caught" : "Episode start missed";
 }
 function render() {
-  if (state.mode === "custom") renderCustom();
-  else renderReplay();
+  const sample = obtainSample(), threshold = model.district_extreme_threshold_mm[sample.district];
+  const result = sample.rain ? scoreRain(sample.rain) : null;
+  const outcome = result ? actualOutcome(sample,threshold,result.alert) : "";
+  current = result ? {...sample,...result,threshold,outcome} : null;
+  renderScene(sample,threshold);
+  by("forecast").textContent = result ? (result.alert ? "Alert" : "No alert") : "Enter all six readings";
+  by("forecast").className = result?.alert ? "status alert" : "status";
+  by("score").textContent = result ? "Score "+result.score.toFixed(2)+" · cutoff "+model.cutoffs.logistic.toFixed(2) : "The graph will show the readings you score.";
+  by("totals").innerHTML = result ? result.totals.map((v,i)=>"<div><dt>Past "+model.window_hours[i]+" h</dt><dd>"+fmt(v)+" mm</dd></div>").join("") : "";
+  by("terms").hidden = !result;
+  by("contributions").innerHTML = result ? [method.intercept,...result.terms].map((v,i) =>
+    "<div><dt>"+(["Intercept","Past 1 h","Past 3 h","Past 6 h"][i])+"</dt><dd>"+(v>=0?"+":"")+v.toFixed(3)+"</dd></div>").join("") : "";
+  by("observed-title").textContent = state.mode === "replay" ? "Archived outcome" : "How an event is defined";
+  let explanation = "District threshold: "+fmt(threshold)+" mm. ";
+  if (state.mode === "replay") explanation += outcome ?
+    outcome+" · "+fmt(sample.actual)+" mm by "+sample.target.slice(11,16)+" IST." :
+    "Target: "+sample.target.replace("T"," at ")+" IST. Reveal the next hour to check.";
+  else explanation += "An extreme episode starts when the next hour reaches the threshold after a below-threshold hour. The district changes the event threshold; the baseline score uses rainfall alone.";
+  by("observed").textContent = explanation;
+  by("download").disabled = !current;
+  by("reveal").disabled = state.revealed;
+  by("previous").disabled = state.hour <= 6;
+  by("next").disabled = state.hour >= data.cases[state.index].rain.length - 1;
 }
-function setMode(mode) {
-  state.mode = mode;
-  state.model = state.models[mode];
-  controls.model.value = state.model;
-  const custom = mode === "custom";
-  byId("mode-replay").setAttribute("aria-pressed", String(!custom));
-  byId("mode-custom").setAttribute("aria-pressed", String(custom));
-  byId("replay-panel").hidden = custom;
-  controls.scenario.closest("label").hidden = custom;
-  byId("custom-panel").hidden = !custom;
-  byId("district-field").hidden = !custom;
-  byId("outcome-heading").textContent = custom ? "District extreme threshold" : "Observed outcome";
-  byId("input-heading").textContent = custom ? "Rainfall inputs" : "Information at issuance";
-  byId("mode-description").textContent = custom ?
-    "Enter six hourly rainfall readings to see how either alert method would score the next hour." :
-    "See what was known before an alert, then reveal the next hour to check the outcome.";
+function move(hour) { state.hour=hour; state.revealed=false; render(); }
+function choice(parent,label,value) {
+  const option=document.createElement("option"); option.textContent=label; option.value=value; parent.append(option);
+}
+data.cases.forEach((c,i)=>choice(by("case"),c.district+" · "+c.times[c.focus].slice(0,10)+" · Case "+(i+1),i));
+Object.keys(model.district_extreme_threshold_mm).sort().forEach(d=>choice(by("district"),d,d));
+by("district").value=data.cases[0].district;
+for(let i=0;i<6;i++) {
+  const name=i===5?"Latest hour":"Hour −"+(6-i);
+  const panel=document.createElement("div"); panel.className="rain-control";
+  const row=document.createElement("div"); row.className="rain-row";
+  const label=document.createElement("label"); label.className="field"; label.textContent=name;
+  label.htmlFor="slide-"+i;
+  const box=document.createElement("span"); box.className="rain-value";
+  const number=document.createElement("input");
+  number.type="number"; number.inputMode="decimal"; number.min="0"; number.max=String(MAX_RAIN_MM);
+  number.step="0.1"; number.value="0"; number.setAttribute("aria-label",name+" millimeters");
+  const unit=document.createElement("span"); unit.className="small"; unit.textContent="mm";
+  box.append(number,unit); row.append(label,box);
+  const range=document.createElement("input"); range.id=label.htmlFor;
+  range.type="range"; range.min="0"; range.max=String(MAX_RAIN_MM); range.step="0.1"; range.value="0";
+  const limits=document.createElement("div"); limits.className="limit-row"; limits.setAttribute("aria-hidden","true");
+  limits.innerHTML="<span>0</span><span>"+MAX_RAIN_MM+" mm</span>";
+  panel.append(row,range,limits); by("readings").append(panel); inputs.push(number); sliders.push(range);
+  range.addEventListener("input",()=>{number.value=range.value; updateCustom();});
+  number.addEventListener("input",()=>{
+    if(number.validity.valid && number.value!=="") range.value=number.value;
+    updateCustom();
+  });
+}
+function loadReadings(values) {
+  values.forEach((v,i)=>{inputs[i].value=v;sliders[i].value=v;});
+  updateCustom();
+}
+function updateCustom() {
+  const rain=inputs.map(input=>input.valueAsNumber);
+  const valid=inputs.every(input=>input.value!=="" && input.validity.valid) &&
+    rain.every(value=>Number.isFinite(value)&&value>=0&&value<=MAX_RAIN_MM);
+  state.custom=valid?rain:null;
+  by("error").hidden=valid;
+  if(!valid)by("error").textContent="Enter a value from 0 to 100 mm in every field, to one decimal place.";
   render();
 }
-function move(index) {
-  state.hour = index; state.reveal = false; render();
+by("case").addEventListener("change",()=>{state.index=Number(by("case").value);move(data.cases[state.index].focus);});
+by("replay-mode").addEventListener("click",()=>selectMode("replay"));
+by("custom-mode").addEventListener("click",()=>selectMode("custom"));
+by("previous").addEventListener("click",()=>move(state.hour-1));
+by("next").addEventListener("click",()=>move(state.hour+1));
+by("reveal").addEventListener("click",()=>{state.revealed=true;render();});
+by("district").addEventListener("change",render);
+by("example").addEventListener("click",()=>{
+  const scene=data.cases[0]; by("district").value=scene.district;
+  loadReadings(scene.rain.slice(scene.focus-6,scene.focus));
+});
+by("zero").addEventListener("click",()=>loadReadings(Array(6).fill(0)));
+by("custom-panel").addEventListener("submit",event=>{event.preventDefault();updateCustom();});
+const csvRow = values => values.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",");
+function predictionCsv(record, mode) {
+  return [csvRow(["mode","district","target_hour_ending_ist",...Array.from({length:6},(_,i)=>"rain_h"+(6-i)+"_mm"),
+                  "past_1h_mm","past_3h_mm","past_6h_mm","score","alert_cutoff","alert",
+                  "district_extreme_threshold_mm","observed_target_mm","observed_outcome"]),
+          csvRow([mode,record.district,record.target,...record.rain,...record.totals,
+                  record.score,model.cutoffs.logistic,record.alert,record.threshold,record.actual,record.outcome])].join("\r\n")+"\r\n";
 }
-data.cases.forEach((scene, index) => {
-  const option = document.createElement("option");
-  option.value = index; option.textContent = scene.district + " · " + dateTime(scene.times[scene.focus]).split(" · ")[0] + " · Case " + (index + 1);
-  controls.scenario.append(option);
+by("download").addEventListener("click",()=>{
+  if(!current)return;
+  const url=URL.createObjectURL(new Blob([predictionCsv(current,state.mode)],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="assam-rainfall-prediction.csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
-controls.scenario.addEventListener("change", () => {
-  state.index = Number(controls.scenario.value); move(data.cases[state.index].focus);
-});
-const districtNames = Object.keys(data.model.district_extreme_threshold_mm).sort((a, b) => a.localeCompare(b, "en"));
-districtNames.forEach(name => {
-  const option = document.createElement("option");
-  option.value = name; option.textContent = name; controls.district.append(option);
-});
-controls.district.value = data.cases[0].district;
-const customInputs = Array.from({length: 6}, (_, i) => {
-  const label = document.createElement("label");
-  label.className = "field";
-  label.htmlFor = "rain-" + i;
-  label.textContent = i === 5 ? "Latest hour" : "Hour −" + (6 - i);
-  const input = document.createElement("input");
-  input.id = label.htmlFor; input.type = "number"; input.inputMode = "decimal";
-  input.min = "0"; input.step = "any"; input.required = true; input.placeholder = "mm";
-  input.setAttribute("aria-describedby", "readings-help");
-  label.append(input);
-  byId("custom-fields").append(label);
-  return input;
-});
-function clearCustomResult() {
-  state.customRain = null;
-  byId("input-error").hidden = true;
-  renderCustom();
-}
-function scoreCustom(event) {
-  event.preventDefault();
-  const rain = customInputs.map(input => input.valueAsNumber);
-  if (rain.some(value => !Number.isFinite(value) || value < 0) ||
-      !Number.isFinite(rain.reduce((a, b) => a + b, 0))) {
-    clearCustomResult();
-    byId("input-error").textContent = "Enter six finite, non-negative readings whose total is finite.";
-    byId("input-error").hidden = false;
-    return;
-  }
-  state.customRain = rain;
-  byId("input-error").hidden = true;
-  renderCustom();
-}
-byId("mode-replay").addEventListener("click", () => setMode("replay"));
-byId("mode-custom").addEventListener("click", () => setMode("custom"));
-byId("custom-form").addEventListener("submit", scoreCustom);
-byId("custom-form").addEventListener("input", clearCustomResult);
-controls.district.addEventListener("change", renderCustom);
-byId("load-example").addEventListener("click", () => {
-  const scene = data.cases[state.index];
-  controls.district.value = scene.district;
-  scene.rain.slice(state.hour - 6, state.hour).forEach((value, i) => { customInputs[i].value = value; });
-  clearCustomResult();
-});
-byId("clear-inputs").addEventListener("click", () => {
-  customInputs.forEach(input => { input.value = ""; });
-  clearCustomResult();
-  customInputs[0].focus();
-});
-controls.model.addEventListener("change", () => {
-  state.model = controls.model.value; state.models[state.mode] = state.model;
-  if (state.mode === "replay") state.reveal = false;
-  render();
-});
-controls.hour.addEventListener("input", () => move(Number(controls.hour.value)));
-byId("prev").addEventListener("click", () => move(state.hour - 1));
-byId("next").addEventListener("click", () => move(state.hour + 1));
-byId("reset").addEventListener("click", () => move(data.cases[state.index].focus));
-byId("reveal").addEventListener("click", () => { state.reveal = true; render(); });
-const methods = {rule: "Previous-hour rule", logistic: "Episode-start logistic"};
-byId("metrics").innerHTML = Object.entries(methods).map(([key, title]) => {
-  const r = data.report.models[key].test;
-  return "<tr><td>" + title + "</td><td>" + r.episodes_hit_on_first_hour + " / " + r.extreme_episodes +
-    "</td><td>" + r.false_alarms + "</td><td>" + r.ongoing_extreme_alert_hours + "</td></tr>";
-}).join("");
-new ResizeObserver(() => { if (state.mode === "replay") draw(data.cases[state.index]); }).observe(canvas);
+const stats=data.report.models.logistic.test;
+by("hit-count").textContent=stats.episodes_hit_on_first_hour+" / "+stats.extreme_episodes;
+by("false-count").textContent=stats.false_alarms;
 render();
 </script>
 </body>
