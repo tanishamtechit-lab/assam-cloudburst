@@ -17,6 +17,16 @@ The strict setting issued zero alerts in the test set. That eliminates false pos
 
 A correctly forecast episode start is a true positive only once the next-hour observation verifies it. A false positive stays a false positive when the observation says the episode did not start. The label here uses the existing district rainfall proxy and does not verify a cloudburst.
 
+## Open the model in the simulator
+
+Select **Precision model** at the top of the simulator or open [the workbench](precision_model_workbench.html) directly. Offline, you can score readings and download predictions or verified feedback. To train in the workbench, run:
+
+~~~sh
+.venv/bin/python scripts/precision_workbench.py --serve
+~~~
+
+Open [the local workbench](http://127.0.0.1:8765/), score the original six readings, then enter a completed target timestamp in IST, its observed rainfall, and the independent source. The button saves the evidence and trains a new candidate under work/precision_feedback/. The active score stays fixed while the candidate awaits calibration and independent testing.
+
 ## Train and score
 
 Run these commands from the project directory with the existing virtual environment:

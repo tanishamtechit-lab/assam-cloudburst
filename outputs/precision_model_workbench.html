@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precision model · Assam CloudBurst</title>
+<style>
+:root{color-scheme:light;--ink:#173242;--muted:#4d6573;--blue:#116787;--line:#d5e3e9;--paper:#f3f8fa;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}a{color:#0e5673;text-underline-offset:4px}h1,h2,p{margin:0}h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.05;letter-spacing:-.055em}h2{font-size:1.2rem;letter-spacing:-.025em}small,.helper{color:var(--muted);font-size:.87rem}
+main{width:min(960px,calc(100% - 32px));margin:34px auto 52px}.intro{margin:12px 0 20px}.intro p{margin:8px 0;color:var(--muted);max-width:65ch}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(14px,3vw,23px);margin-top:14px}.panel p+form,.panel h2+form{margin-top:12px}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:.88rem;font-weight:650;margin-bottom:5px}.grid,.six{display:grid;gap:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.six{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:.88rem;font-weight:630}input,select,button{font:inherit;border:1px solid #b9cfd9;border-radius:7px;background:white;color:var(--ink);min-height:44px;padding:7px 10px}input,select{width:100%;min-width:0}button{cursor:pointer;font-weight:650}button.primary{background:var(--blue);color:white;border-color:var(--blue)}button:hover:not(:disabled){filter:brightness(.94)}button:disabled{opacity:.55;cursor:default}button,input,select,a{outline-offset:3px}:focus-visible{outline:2px solid #0f6f94}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.outcome{background:#e9f4f8;border-radius:8px;padding:10px 13px;margin-top:13px}.outcome strong{display:block}.warning{font-size:.88rem;color:#713c09;background:#fff3e4;border-radius:7px;padding:9px 12px;margin:12px 0}.check{display:flex;flex-direction:row;gap:8px;align-items:center;margin-top:8px}.check input{width:19px;min-height:24px}.message{margin-top:9px;min-height:1.5em}.error{color:#894120}code{font-size:.85rem;overflow-wrap:anywhere}[hidden]{display:none!important}
+@media(max-width:660px){.six{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:440px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<a href="assam_rainfall_simulator.html" id="sim-link">← Rainfall simulator</a>
+<div class="intro"><h1>Precision model</h1><p>Score the next hour, then use an independently observed outcome to train a new candidate.</p></div>
+<div class="warning" id="benchmark"></div>
+<section class="panel" aria-labelledby="prediction-title">
+<h2 id="prediction-title">Score six rainfall readings</h2>
+<form id="prediction">
+<label for="district">District<select id="district"></select></label>
+<fieldset class="six" id="rain-fields"><legend>Completed hours in mm, oldest first</legend></fieldset>
+<div class="actions"><button type="submit" class="primary">Score next hour</button><button type="button" id="example">Load Baksa example</button><button type="button" id="download" disabled>Download prediction CSV</button></div>
+</form>
+<div class="outcome" id="prediction-result" hidden aria-live="polite"><strong id="decision"></strong><span id="score-summary"></span></div>
+</section>
+<section class="panel" aria-labelledby="feedback-title">
+<h2 id="feedback-title">Learn from a verified outcome</h2>
+<p class="helper">Use a new observation after 2025. Correct and incorrect decisions can both be used. The measured next-hour rainfall supplies the label.</p>
+<p class="warning" id="offline">This file can score readings and export verified feedback. To train here, run <code>.venv/bin/python scripts/precision_workbench.py --serve</code> from the project, then open <a href="http://127.0.0.1:8765/">the local workbench</a>.</p>
+<form id="feedback">
+<div class="grid">
+<label for="target">Target hour ending (IST)<input id="target" type="datetime-local" required></label>
+<label for="observed">Observed next-hour rain (mm)<input id="observed" type="number" min="0" max="1000" step="any" required></label>
+</div>
+<label for="source" style="margin-top:8px">Independent source or observation ID<input id="source" minlength="2" maxlength="240" required placeholder="e.g. station ID and observation record"></label>
+<label class="check"><input id="confirmed" type="checkbox" required> I checked this rainfall amount against the source.</label>
+<div class="actions"><button class="primary" id="train" type="submit" disabled>Train candidate</button><button id="feedback-download" type="submit" disabled>Download feedback CSV</button></div>
+</form>
+<p class="message" id="feedback-message" role="status"></p>
+<p class="helper" id="update-count"></p>
+<p class="helper">Candidate training leaves the scoring model unchanged. Recalibrate and test the candidate on distinct later observations before adopting it.</p>
+</section>
+</main>
+<script type="application/json" id="model-data">{"variant": "rainfall_windows", "thresholds": {"Bajali": 28.1, "Baksa": 30.0, "Barpeta": 33.0, "Biswanath": 18.1, "Bongaigaon": 38.1, "Cachar": 29.0, "Charaideo": 17.8, "Chirang": 37.6, "Darrang": 25.0, "Dhemaji": 18.5, "Dhubri": 34.7, "Dibrugarh": 19.2, "Dima Hasao": 19.7, "Goalpara": 30.6, "Golaghat": 17.7, "Hailakandi": 19.7, "Hojai": 16.5, "Jorhat": 17.3, "K.Anglong": 15.8, "Kamrup": 32.7, "Kamrup Metro": 21.0, "Karimganj": 20.8, "Kokrajhar": 36.8, "Lakhimpur": 17.7, "Majuli": 18.6, "Morigaon": 21.1, "Nagaon": 18.7, "Nalbari": 33.9, "Sivsagar": 21.3, "Sonitpur": 24.4, "South Salmara Mancachar": 24.0, "Tamulpur": 25.9, "Tinsukia": 20.1, "Udalguri": 24.7, "West Karbi Anglong": 18.7}, "cutoff": 3.676805824023406, "mean": [0.2668151557498762, 0.5687657645000707, 0.894025729226907], "scale": [0.4771011509020417, 0.7594033675478197, 0.9520195932752856], "weights": [1.8086913074318183, -0.682583626475657, 0.259651693374412], "intercept": -6.542381084564159, "benchmark": {"rows": 308700, "eligible_hours": 308598, "episode_starts": 80, "first_hours_caught": 0, "false_positives": 0, "missed": 80, "precision": null, "recall": 0.0, "eligible_average_precision": 0.027192511525523294}, "variant_version": 1}</script>
+<script>
+"use strict";
+const by=id=>document.getElementById(id);
+const model=JSON.parse(by("model-data").textContent);
+const online=location.protocol==="http:"&&location.hostname==="127.0.0.1";
+by("offline").hidden=online;by("train").hidden=!online;
+by("sim-link").hidden=online;
+let scored=null,busy=false;
+const columns=["rain_h6_mm","rain_h5_mm","rain_h4_mm","rain_h3_mm","rain_h2_mm","rain_h1_mm"];
+const messages={alert:"Alert",no_alert:"No alert",ongoing_extreme:"Latest hour already extreme",abstain:"No calibrated alert cutoff"};
+const totalsOf=rain=>[1,3,6].map(n=>rain.slice(-n).reduce((a,b)=>a+b,0));
+for(const name of Object.keys(model.thresholds).sort()){
+  const option=document.createElement("option");option.value=name;option.textContent=name;by("district").append(option);
+}
+by("district").value="Baksa";
+const fields=columns.map((_,i)=>{
+  const label=document.createElement("label");label.textContent=i===5?"Latest":"Hour −"+(6-i);
+  const input=document.createElement("input");input.type="number";input.min="0";input.max="1000";input.step="any";
+  input.required=true;input.inputMode="decimal";label.append(input);by("rain-fields").append(label);return input;
+});
+by("benchmark").textContent="2024–2025 backtest: "+model.benchmark.first_hours_caught+" of "+model.benchmark.episode_starts+" starts caught and "+model.benchmark.false_positives+" false positives."+(model.benchmark.first_hours_caught+model.benchmark.false_positives===0?" This strict setting issued no alerts in that backtest.":"");
+function actionState(){
+  by("download").disabled=!scored;
+  const eligible=scored&&["alert","no_alert"].includes(scored.decision);
+  by("train").disabled=!eligible||busy;
+  by("feedback-download").disabled=!eligible||busy;
+}
+function message(text,error=false){
+  by("feedback-message").textContent=text;
+  by("feedback-message").classList.toggle("error",error);
+}
+function forecast(){
+  const rain=fields.map(field=>field.valueAsNumber), district=by("district").value;
+  if(rain.some(value=>!Number.isFinite(value)||value<0||value>1000)){
+    message("Enter six rainfall amounts from 0 to 1,000 mm.",true);return;
+  }
+  const threshold=model.thresholds[district], totals=totalsOf(rain);
+  const values=totals.map(Math.log1p);
+  if(model.variant==="rainfall_and_district_proximity"){
+    const growth=totals[0]-(totals[1]-totals[0])/2;
+    values.push(totals[0]/threshold,Math.sign(growth)*Math.log1p(Math.abs(growth)));
+  }
+  const score=model.intercept+values.reduce((sum,v,i)=>
+    sum+(v-model.mean[i])/model.scale[i]*model.weights[i],0);
+  const decision=rain[5]>=threshold?"ongoing_extreme":model.cutoff===null?"abstain":
+    score>=model.cutoff?"alert":"no_alert";
+  scored={district,rain,score,decision,threshold};
+  by("decision").textContent=messages[decision];
+  by("score-summary").textContent="Model score "+score.toFixed(3)+" · cutoff "+
+    (model.cutoff===null?"—":model.cutoff.toFixed(3))+" · district threshold "+threshold.toFixed(1)+" mm";
+  by("prediction-result").hidden=false;message("");actionState();
+}
+function csv(values){return values.map(value=>'"'+String(value??"").replaceAll('"','""')+'"').join(",");}
+function download(name,header,values){
+  const url=URL.createObjectURL(new Blob([csv(header)+"\r\n"+csv(values)+"\r\n"],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+by("prediction").addEventListener("submit",event=>{event.preventDefault();forecast();});
+by("prediction").addEventListener("input",()=>{
+  scored=null;by("prediction-result").hidden=true;actionState();
+});
+by("example").addEventListener("click",()=>{
+  by("district").value="Baksa";[1.4,5.6,12,17.3,19.4,23.9].forEach((value,i)=>{fields[i].value=value;});forecast();
+});
+by("download").addEventListener("click",()=>{
+  if(!scored)return;
+  download("precision_prediction.csv",["district",...columns,"score","decision","cutoff","district_threshold_mm"],
+    [scored.district,...scored.rain,scored.score,scored.decision,model.cutoff,scored.threshold]);
+});
+by("feedback").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!scored||!["alert","no_alert"].includes(scored.decision))return;
+  const target=by("target").value, observed=by("observed").valueAsNumber, source=by("source").value.trim();
+  const verified=new Date(), end=new Date(target+"+05:30");
+  if(!Number.isFinite(end.getTime())||end<=new Date("2025-12-31T23:59:59Z")||end>verified){
+    message("Choose a completed target hour after the 2024–2025 evaluation period.",true);return;
+  }
+  if(source.length<2||!by("confirmed").checked||!Number.isFinite(observed)||observed<0||observed>1000){
+    message("Add a verified rainfall amount and an independent observation source.",true);return;
+  }
+  if(event.submitter?.id==="feedback-download"){
+    if(/^[=+@-]/.test(source)){message("Start the source with a letter or record number.",true);return;}
+    download("verified_rainfall_feedback.csv",["district",...columns,"target_end","verified_at","source","observed_target_mm","issued_alert"],
+      [scored.district,...scored.rain,target+"+05:30",verified.toISOString(),source,observed,scored.decision==="alert"]);
+    message("Feedback CSV saved. You can submit it to precision_onset.py update.");return;
+  }
+  if(!online)return;
+  busy=true;actionState();message("Training a new candidate…");
+  try{
+    const response=await fetch("/api/precision-feedback",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({district:scored.district,rain:scored.rain,target_end:target,
+        observed_target_mm:observed,source,confirmed:true})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Could not train.");
+    message("Saved candidate v"+data.candidate_version+". Verified episode start: "+(data.observed_start?"yes":"no")+
+      ". "+(data.correct_predictions_included?"The original decision agreed with the observation.":"The original decision differed from the observation."));
+    by("update-count").textContent="Verified rows used by the candidate: "+data.verified_updates+".";
+    by("feedback").reset();
+  }catch(error){message(error.message,true);}
+  finally{busy=false;actionState();}
+});
+if(online)fetch("/api/precision-status").then(r=>r.json()).then(data=>{
+  by("update-count").textContent="Verified rows used by the candidate: "+data.verified_updates+".";
+}).catch(()=>{});
+</script>
+</body></html>

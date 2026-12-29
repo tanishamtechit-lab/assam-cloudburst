@@ -29,6 +29,8 @@ The logistic model fits standardized, log-transformed rainfall totals for the pr
 
 The build exports `outputs/onset_model.json` with coefficients, scaling parameters, district thresholds and alert cutoffs. It also writes `outputs/pipeline_report.json` with split sizes and validation and test metrics. Dataset provenance is documented in the [Assam hydroclimatic datasets repository](https://github.com/shovan04/assam-hydroclimatic-datasets).
 
+Open the [Precision model workbench](outputs/precision_model_workbench.html) to score the separate low-false-alarm candidate and download predictions or verified feedback. For training from the browser, run `.venv/bin/python scripts/precision_workbench.py --serve` and open [the local workbench](http://127.0.0.1:8765/). Verified updates create a candidate under `work/precision_feedback/` and leave the simulator baseline and active research model unchanged.
+
 See [the low false-alarm experiment](outputs/PRECISION_MODEL.md) for the Scikit-learn candidate, its results, and instructions for updating it with verified outcomes.
 
 This is a retrospective demonstration of an ERA5 extreme-rainfall proxy. The sample replays are illustrative. For a live evaluation, use timestamped rainfall available at the time the alert would be issued, and evaluate on new events with independently verified labels.
