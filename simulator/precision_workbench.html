@@ -143,8 +143,11 @@ by("feedback").addEventListener("submit",async event=>{
         observed_target_mm:observed,source,confirmed:true})});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||"Could not train.");
-    message("Saved candidate v"+data.candidate_version+". Verified episode start: "+(data.observed_start?"yes":"no")+
-      ". "+(data.correct_predictions_included?"The original decision agreed with the observation.":"The original decision differed from the observation."));
+    const outcome=data.outcomes;
+    const feedbackLabel=outcome.true_positives?"Correct alert":outcome.false_negatives?"Missed start":
+      outcome.false_positives?"False alarm":"Correct no-alert decision";
+    message("Saved candidate v"+data.candidate_version+". "+feedbackLabel+
+      " was added as training feedback. The candidate still needs calibration and a later test.");
     by("update-count").textContent="Verified rows used by the candidate: "+data.verified_updates+".";
     by("feedback").reset();
   }catch(error){message(error.message,true);}

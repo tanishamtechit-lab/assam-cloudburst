@@ -1,0 +1,9 @@
+{
+  "candidate": "/Users/shovan/Documents/ChatGPT/Assam CloudBurst/work/precision_feedback_demo/baksa-v9gwawl8/batch-000001/candidate.joblib",
+  "verified_rows_used": 1,
+  "correct_predictions_included": 0,
+  "incorrect_predictions_included": 1,
+  "verified_episode_starts": 1,
+  "excluded_ongoing_hours": 0,
+  "status": "unvalidated_candidate"
+}

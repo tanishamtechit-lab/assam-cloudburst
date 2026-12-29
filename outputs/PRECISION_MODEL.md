@@ -1,5 +1,7 @@
 # Low false-alarm onset experiment
 
+See the [progress and tradeoff tracker](PRECISION_TRACKER.md) for the newer near-miss weighting experiment and feedback safeguards.
+
 This is a Scikit-learn research candidate for the same one-hour extreme-rainfall proxy as the simulator. It uses a class-weighted logistic SGD classifier over the prior 1-, 3-, and 6-hour rainfall totals. It can update incrementally from new observations. It skips a next-hour **start** alert if the previous hour is already above the district threshold.
 
 ## What the backtest showed
@@ -45,7 +47,7 @@ Training produces [the backtest report](precision_onset_report.json) and a model
 
 1. Record the initial decision and the six consecutive completed hourly rainfall amounts available at issuance. Keep timestamps with explicit time-zone offsets. Record **all eligible hours**, including cases with no alert; reviewing only alerts biases the next training data.
 2. When the target hour has finished, attach an independently measured next-hour rainfall total and a source identifier (for example, an authorized gauge observation ID). The update uses the observation to calculate the label. It uses the previously issued alert only to report how many correct and incorrect decisions the batch contained.
-3. Update in chronological batches after 2025. The command rejects duplicate district/target pairs in a batch and targets at or before the most recent processed target. It includes verified correct decisions, false positives and missed starts for eligible hours, then writes a new uncalibrated candidate. It does not modify the existing artifact or simulator.
+3. Use verified observations after 2025. Newly created candidates reject duplicate district/target pairs and protect the latest calibration period. They accept delayed verified observations after that boundary, and distinct districts can share an hour. Each batch has a bounded effect on candidate parameters. It includes verified correct decisions, false positives and missed starts for eligible hours, then writes a new uncalibrated candidate. It does not modify the existing artifact or simulator.
 4. Recalibrate on a separate later period with both starts and non-starts. Test the frozen candidate on a third, later set of verified observations before deciding whether to adopt it. A newly updated candidate returns **uncalibrated** when scored until it has a fresh cutoff.
 
 Feedback CSV header (millimeters, oldest reading first):

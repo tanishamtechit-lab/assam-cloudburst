@@ -1,0 +1,2 @@
+district,rain_h6_mm,rain_h5_mm,rain_h4_mm,rain_h3_mm,rain_h2_mm,rain_h1_mm,target_end,verified_at,source,observed_target_mm,issued_alert
+Baksa,1.4,5.6,12.0,17.3,19.4,23.9,2026-07-01T03:00+05:30,2026-12-29T18:08:46.678468+00:00,Synthetic Baksa demo only,36.8,false

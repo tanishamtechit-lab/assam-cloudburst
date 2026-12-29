@@ -1,0 +1,136 @@
+{
+  "budget_in_each_validation_period": 2,
+  "selection": "Choose training strategy on rolling 2021 and 2022 development years. Fit final model on 2018\u20132022, then calibrate cutoff on 2023.",
+  "development_trials": {
+    "reference_training": [
+      {
+        "year": 2021,
+        "rows": 154350,
+        "eligible_hours": 154301,
+        "episode_starts": 32,
+        "first_hours_caught": 0,
+        "false_positives": 0,
+        "missed": 32,
+        "precision": null,
+        "recall": 0.0,
+        "eligible_average_precision": 0.05461070388101218
+      },
+      {
+        "year": 2022,
+        "rows": 154350,
+        "eligible_hours": 154284,
+        "episode_starts": 55,
+        "first_hours_caught": 2,
+        "false_positives": 1,
+        "missed": 53,
+        "precision": 0.6666666666666666,
+        "recall": 0.03636363636363636,
+        "eligible_average_precision": 0.051190020652890716
+      }
+    ],
+    "near_miss_weighting": [
+      {
+        "year": 2021,
+        "rows": 154350,
+        "eligible_hours": 154301,
+        "episode_starts": 32,
+        "first_hours_caught": 0,
+        "false_positives": 0,
+        "missed": 32,
+        "precision": null,
+        "recall": 0.0,
+        "eligible_average_precision": 0.058664530832085685
+      },
+      {
+        "year": 2022,
+        "rows": 154350,
+        "eligible_hours": 154284,
+        "episode_starts": 55,
+        "first_hours_caught": 1,
+        "false_positives": 1,
+        "missed": 54,
+        "precision": 0.5,
+        "recall": 0.01818181818181818,
+        "eligible_average_precision": 0.03184419447948123
+      }
+    ],
+    "near_miss_weighting_with_proximity": [
+      {
+        "year": 2021,
+        "rows": 154350,
+        "eligible_hours": 154301,
+        "episode_starts": 32,
+        "first_hours_caught": 0,
+        "false_positives": 0,
+        "missed": 32,
+        "precision": null,
+        "recall": 0.0,
+        "eligible_average_precision": 0.07734329726536673
+      },
+      {
+        "year": 2022,
+        "rows": 154350,
+        "eligible_hours": 154284,
+        "episode_starts": 55,
+        "first_hours_caught": 1,
+        "false_positives": 0,
+        "missed": 54,
+        "precision": 1.0,
+        "recall": 0.01818181818181818,
+        "eligible_average_precision": 0.03788497976928302
+      }
+    ]
+  },
+  "selected_strategy": "reference_training",
+  "selected": {
+    "cutoff": 3.676805824023406,
+    "validation_2023": {
+      "rows": 154350,
+      "eligible_hours": 154285,
+      "episode_starts": 57,
+      "first_hours_caught": 1,
+      "false_positives": 0,
+      "missed": 56,
+      "precision": 1.0,
+      "recall": 0.017543859649122806,
+      "eligible_average_precision": 0.03692445342714069
+    },
+    "historical_test_2024_2025": {
+      "rows": 308700,
+      "eligible_hours": 308598,
+      "episode_starts": 80,
+      "first_hours_caught": 0,
+      "false_positives": 0,
+      "missed": 80,
+      "precision": null,
+      "recall": 0.0,
+      "eligible_average_precision": 0.027192511525523294
+    }
+  },
+  "current": {
+    "cutoff": 3.676805824023406,
+    "validation_2023": {
+      "rows": 154350,
+      "eligible_hours": 154285,
+      "episode_starts": 57,
+      "first_hours_caught": 1,
+      "false_positives": 0,
+      "missed": 56,
+      "precision": 1.0,
+      "recall": 0.017543859649122806,
+      "eligible_average_precision": 0.03692445342714069
+    },
+    "historical_test_2024_2025": {
+      "rows": 308700,
+      "eligible_hours": 308598,
+      "episode_starts": 80,
+      "first_hours_caught": 0,
+      "false_positives": 0,
+      "missed": 80,
+      "precision": null,
+      "recall": 0.0,
+      "eligible_average_precision": 0.027192511525523294
+    }
+  },
+  "note": "The historical test has already been inspected in earlier work; a fresh test is still required."
+}

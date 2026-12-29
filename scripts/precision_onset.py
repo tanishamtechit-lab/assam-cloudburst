@@ -17,6 +17,8 @@ from rainfall_baseline import ROOT, calibrate_district_thresholds, load_panel
 RAIN = [f"rain_h{i}_mm" for i in range(6, 0, -1)]
 EVALUATED_THROUGH = datetime(2025, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
 BUDGET = 2
+MAX_FEEDBACK_DELTA = 0.10
+MAX_FEEDBACK_POSITIVE_WEIGHT = 4.0
 VARIANTS = ("rainfall_windows", "rainfall_and_district_proximity")
 
 
@@ -196,15 +198,16 @@ def verified_rows(path, model, *, require_alert):
         required.append("issued_alert")
     rows, totals, limits = load_rows(path, model, required)
     pending = []
-    seen = set()
+    seen = set(model.get("seen_feedback_keys", ())) if require_alert else set()
+    floor = model.get("feedback_floor", model["new_data_after"]) if require_alert else model["new_data_after"]
     now = datetime.now(timezone.utc)
     for line, (row, total, limit) in enumerate(zip(rows, totals, limits, strict=True), 2):
         try:
             end, checked = instant(row["target_end"]), instant(row["verified_at"])
             obs = float(row["observed_target_mm"])
-            if not model["new_data_after"] < end <= checked <= now:
+            if not floor < end <= checked <= now:
                 raise ValueError("use new targets with an already completed verification at or after target end")
-            key = row["district"], end
+            key = (row["district"], end.isoformat())
             if key in seen:
                 raise ValueError("duplicate district and target time")
             seen.add(key)
@@ -217,7 +220,7 @@ def verified_rows(path, model, *, require_alert):
                 if issued not in {"true", "false"}:
                     raise ValueError("issued_alert must be true or false")
                 correct = (issued == "true") == label
-            pending.append((end, total, limit, label, correct))
+            pending.append((end, total, limit, label, correct, key))
         except (ValueError, TypeError) as exc:
             raise ValueError(f"CSV row {line}: {exc}") from exc
     return sorted(pending, key=lambda item: item[0])
@@ -229,11 +232,27 @@ def update(args):
     pending = [row for row in verified if row[1][0] < row[2]]
     if not pending:
         raise ValueError("no new eligible hour to train on")
-    _, totals, limits, labels, correct = zip(*pending)
+    _, totals, limits, labels, correct, _ = zip(*pending)
+    labels, correct = np.asarray(labels), np.asarray(correct)
     x = features(np.asarray(totals), np.asarray(limits), model["variant"])
-    model["classifier"].partial_fit(model["scaler"].transform(x), np.asarray(labels),
-        sample_weight=np.where(labels, model["positive_weight"], 1.0))
-    model["new_data_after"] = verified[-1][0]
+    classifier = model["classifier"]
+    old_coef, old_intercept = classifier.coef_.copy(), classifier.intercept_.copy()
+    weight = min(model["positive_weight"], MAX_FEEDBACK_POSITIVE_WEIGHT)
+    classifier.partial_fit(model["scaler"].transform(x), labels,
+                           sample_weight=np.where(labels, weight, 1.0) / max(1, len(labels)/32))
+    coef_change = classifier.coef_ - old_coef
+    intercept_change = classifier.intercept_ - old_intercept
+    attempted_shift = float(np.linalg.norm(np.r_[coef_change.ravel(), intercept_change]))
+    if not np.isfinite(attempted_shift):
+        raise ValueError("The update exceeded the finite model range.")
+    if attempted_shift > MAX_FEEDBACK_DELTA:
+        ratio = MAX_FEEDBACK_DELTA / attempted_shift
+        classifier.coef_ = np.ascontiguousarray(old_coef + ratio*coef_change)
+        classifier.intercept_ = old_intercept + ratio*intercept_change
+    model.setdefault("feedback_floor", model["new_data_after"])
+    model["seen_feedback_keys"] = sorted(set(model.get("seen_feedback_keys", ())) |
+                                          {record[-1] for record in verified})
+    model["new_data_after"] = max(model["new_data_after"], verified[-1][0])
     model["verified_updates"] += len(labels)
     model["version"] += 1
     model["cutoff"] = None
@@ -242,8 +261,18 @@ def update(args):
         joblib.dump(model, stream)
     print(json.dumps({
         "candidate": str(args.output), "verified_rows_used": len(labels),
-        "correct_predictions_included": sum(correct), "incorrect_predictions_included": len(correct)-sum(correct),
-        "verified_episode_starts": sum(labels), "excluded_ongoing_hours": len(verified)-len(labels),
+        "correct_predictions_included": int(correct.sum()),
+        "incorrect_predictions_included": int((~correct).sum()),
+        "verified_episode_starts": int(labels.sum()),
+        "excluded_ongoing_hours": len(verified)-len(labels),
+        "outcomes": {
+            "true_positives": int(np.count_nonzero(labels & correct)),
+            "false_negatives": int(np.count_nonzero(labels & ~correct)),
+            "false_positives": int(np.count_nonzero(~labels & ~correct)),
+            "true_negatives": int(np.count_nonzero(~labels & correct)),
+        },
+        "parameter_shift": min(attempted_shift, MAX_FEEDBACK_DELTA),
+        "shift_was_limited": attempted_shift > MAX_FEEDBACK_DELTA,
         "status": model["status"],
     }, indent=2))
 
@@ -253,7 +282,7 @@ def calibrate(args):
     if model["status"] != "unvalidated_candidate":
         raise ValueError("calibration expects a newly updated candidate")
     verified = verified_rows(args.validation, model, require_alert=False)
-    _, totals, limits, labels, _ = zip(*verified)
+    _, totals, limits, labels, _, _ = zip(*verified)
     totals, limits, labels = np.asarray(totals), np.asarray(limits), np.asarray(labels)
     eligible = totals[:, 0] < limits
     if not labels.any() or not np.any(eligible & ~labels):
@@ -262,6 +291,7 @@ def calibrate(args):
     scores = model["classifier"].decision_function(model["scaler"].transform(x))
     model["cutoff"] = choose_cutoff(scores, labels, eligible, BUDGET)
     model["new_data_after"] = verified[-1][0]
+    model["feedback_floor"] = verified[-1][0]
     model["status"] = "calibrated_research_candidate"
     with args.output.open("xb") as stream:
         joblib.dump(model, stream)
@@ -277,7 +307,7 @@ def evaluate_forward(args):
     if model["status"] == "unvalidated_candidate":
         raise ValueError("calibrate the candidate before evaluating its alerts")
     verified = verified_rows(args.test, model, require_alert=False)
-    _, totals, limits, labels, _ = zip(*verified)
+    _, totals, limits, labels, _, _ = zip(*verified)
     totals, limits, labels = np.asarray(totals), np.asarray(limits), np.asarray(labels)
     eligible = totals[:, 0] < limits
     if not labels.any() or not np.any(eligible & ~labels):
