@@ -1,0 +1,201 @@
+{
+  "windows_hours": [
+    1,
+    3,
+    6
+  ],
+  "target": "Hourly rainfall at or above district p99.5 of 2018\u20132022 daily hourly maxima.",
+  "district_thresholds_mm": {
+    "Bajali": 28.1,
+    "Baksa": 30.0,
+    "Barpeta": 33.0,
+    "Biswanath": 18.1,
+    "Bongaigaon": 38.1,
+    "Cachar": 29.0,
+    "Charaideo": 17.8,
+    "Chirang": 37.6,
+    "Darrang": 25.0,
+    "Dhemaji": 18.5,
+    "Dhubri": 34.7,
+    "Dibrugarh": 19.2,
+    "Dima Hasao": 19.7,
+    "Goalpara": 30.6,
+    "Golaghat": 17.7,
+    "Hailakandi": 19.7,
+    "Hojai": 16.5,
+    "Jorhat": 17.3,
+    "K.Anglong": 15.8,
+    "Kamrup": 32.7,
+    "Kamrup Metro": 21.0,
+    "Karimganj": 20.8,
+    "Kokrajhar": 36.8,
+    "Lakhimpur": 17.7,
+    "Majuli": 18.6,
+    "Morigaon": 21.1,
+    "Nagaon": 18.7,
+    "Nalbari": 33.9,
+    "Sivsagar": 21.3,
+    "Sonitpur": 24.4,
+    "South Salmara Mancachar": 24.0,
+    "Tamulpur": 25.9,
+    "Tinsukia": 20.1,
+    "Udalguri": 24.7,
+    "West Karbi Anglong": 18.7
+  },
+  "episode": "Consecutive positive target hours within a district; a hit needs an alert during that episode.",
+  "split_years": {
+    "train": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022
+    ],
+    "validation": [
+      2023
+    ],
+    "test": [
+      2024,
+      2025
+    ]
+  },
+  "splits": {
+    "train": {
+      "rows": 771750,
+      "positive_hours": 208,
+      "hours_without_six_hour_history": 1050
+    },
+    "validation": {
+      "rows": 154350,
+      "positive_hours": 65,
+      "hours_without_six_hour_history": 210
+    },
+    "test": {
+      "rows": 308700,
+      "positive_hours": 102,
+      "hours_without_six_hour_history": 420
+    }
+  },
+  "operating_points": {
+    "0.01": {
+      "logistic_1_3_6h": {
+        "cutoff": 3.255555294353049,
+        "validation": {
+          "average_precision": 0.053071939496821784,
+          "alerts": 1544,
+          "hits": 23,
+          "false_alarms": 1521,
+          "missed": 42,
+          "precision": 0.014896373056994818,
+          "recall": 0.35384615384615387,
+          "extreme_episodes": 57,
+          "episodes_hit": 21,
+          "episodes_missed": 36,
+          "episodes_hit_on_first_hour": 15
+        },
+        "test": {
+          "average_precision": 0.09582294098485813,
+          "alerts": 2578,
+          "hits": 58,
+          "false_alarms": 2520,
+          "missed": 44,
+          "precision": 0.022498060512024826,
+          "recall": 0.5686274509803921,
+          "extreme_episodes": 80,
+          "episodes_hit": 38,
+          "episodes_missed": 42,
+          "episodes_hit_on_first_hour": 36
+        }
+      },
+      "previous_hour_rainfall": {
+        "cutoff": 9.2,
+        "validation": {
+          "average_precision": 0.05005411934313808,
+          "alerts": 1584,
+          "hits": 23,
+          "false_alarms": 1561,
+          "missed": 42,
+          "precision": 0.01452020202020202,
+          "recall": 0.35384615384615387,
+          "extreme_episodes": 57,
+          "episodes_hit": 21,
+          "episodes_missed": 36,
+          "episodes_hit_on_first_hour": 15
+        },
+        "test": {
+          "average_precision": 0.09709912639849488,
+          "alerts": 2659,
+          "hits": 59,
+          "false_alarms": 2600,
+          "missed": 43,
+          "precision": 0.022188792779240317,
+          "recall": 0.5784313725490197,
+          "extreme_episodes": 80,
+          "episodes_hit": 38,
+          "episodes_missed": 42,
+          "episodes_hit_on_first_hour": 37
+        }
+      }
+    },
+    "0.001": {
+      "logistic_1_3_6h": {
+        "cutoff": 5.055594570236959,
+        "validation": {
+          "average_precision": 0.053071939496821784,
+          "alerts": 155,
+          "hits": 11,
+          "false_alarms": 144,
+          "missed": 54,
+          "precision": 0.07096774193548387,
+          "recall": 0.16923076923076924,
+          "extreme_episodes": 57,
+          "episodes_hit": 9,
+          "episodes_missed": 48,
+          "episodes_hit_on_first_hour": 4
+        },
+        "test": {
+          "average_precision": 0.09582294098485813,
+          "alerts": 226,
+          "hits": 27,
+          "false_alarms": 199,
+          "missed": 75,
+          "precision": 0.11946902654867257,
+          "recall": 0.2647058823529412,
+          "extreme_episodes": 80,
+          "episodes_hit": 16,
+          "episodes_missed": 64,
+          "episodes_hit_on_first_hour": 8
+        }
+      },
+      "previous_hour_rainfall": {
+        "cutoff": 18.8,
+        "validation": {
+          "average_precision": 0.05005411934313808,
+          "alerts": 155,
+          "hits": 11,
+          "false_alarms": 144,
+          "missed": 54,
+          "precision": 0.07096774193548387,
+          "recall": 0.16923076923076924,
+          "extreme_episodes": 57,
+          "episodes_hit": 9,
+          "episodes_missed": 48,
+          "episodes_hit_on_first_hour": 4
+        },
+        "test": {
+          "average_precision": 0.09709912639849488,
+          "alerts": 227,
+          "hits": 28,
+          "false_alarms": 199,
+          "missed": 74,
+          "precision": 0.12334801762114538,
+          "recall": 0.27450980392156865,
+          "extreme_episodes": 80,
+          "episodes_hit": 17,
+          "episodes_missed": 63,
+          "episodes_hit_on_first_hour": 8
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "hourly_features": [
+    "previous_day_hourly_peak_mm",
+    "previous_day_3h_max_mm"
+  ],
+  "complete_hourly_days": 51520,
+  "splits": {
+    "train": {
+      "years": [
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ],
+      "rows": 32200,
+      "positives": 177,
+      "missing_previous_day_hourly": 175
+    },
+    "validation": {
+      "years": [
+        2023
+      ],
+      "rows": 6440,
+      "positives": 57,
+      "missing_previous_day_hourly": 35
+    },
+    "test": {
+      "years": [
+        2024,
+        2025
+      ],
+      "rows": 12880,
+      "positives": 78,
+      "missing_previous_day_hourly": 70
+    }
+  },
+  "models": {
+    "daily_totals_original_cutoff": {
+      "cutoff": 2.0035422804518843,
+      "validation": {
+        "average_precision": 0.06273069075417531,
+        "alerts": 65,
+        "hits": 7,
+        "false_alarms": 58,
+        "missed": 50,
+        "precision": 0.1076923076923077,
+        "recall": 0.12280701754385964
+      },
+      "test": {
+        "average_precision": 0.03273602909192115,
+        "alerts": 61,
+        "hits": 4,
+        "false_alarms": 57,
+        "missed": 74,
+        "precision": 0.06557377049180328,
+        "recall": 0.05128205128205128
+      }
+    },
+    "daily_totals_only": {
+      "cutoff": 2.0275932722175827,
+      "validation": {
+        "average_precision": 0.06273069075417531,
+        "alerts": 60,
+        "hits": 7,
+        "false_alarms": 53,
+        "missed": 50,
+        "precision": 0.11666666666666667,
+        "recall": 0.12280701754385964
+      },
+      "test": {
+        "average_precision": 0.03273602909192115,
+        "alerts": 57,
+        "hits": 4,
+        "false_alarms": 53,
+        "missed": 74,
+        "precision": 0.07017543859649122,
+        "recall": 0.05128205128205128
+      }
+    },
+    "daily_totals_and_hourly_peaks": {
+      "cutoff": 1.9884350262724837,
+      "validation": {
+        "average_precision": 0.053824017055350545,
+        "alerts": 66,
+        "hits": 7,
+        "false_alarms": 59,
+        "missed": 50,
+        "precision": 0.10606060606060606,
+        "recall": 0.12280701754385964
+      },
+      "test": {
+        "average_precision": 0.02710547623303238,
+        "alerts": 55,
+        "hits": 3,
+        "false_alarms": 52,
+        "missed": 75,
+        "precision": 0.05454545454545454,
+        "recall": 0.038461538461538464
+      }
+    }
+  },
+  "hourly_fill_values_mm": [
+    2.3,
+    3.9000000000000004
+  ],
+  "validation_false_alarm_budget": 63
+}
